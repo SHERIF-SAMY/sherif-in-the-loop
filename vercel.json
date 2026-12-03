@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": { "root": "./", "framework": "nextjs" },
+    "agent": { "root": "agent/", "framework": "fastapi", "entrypoint": "main:app" }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "agent" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
+}

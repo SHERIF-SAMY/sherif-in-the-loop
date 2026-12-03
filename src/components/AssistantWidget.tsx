@@ -2,17 +2,57 @@
 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
-import { links } from "@/content/site";
+import { links, type Locale } from "@/content/site";
 import type { Dict } from "@/content/ui";
 import me from "../../public/img/me.webp";
 
-type Msg = { from: "user" | "agent"; text: string; steps?: [string, string, string][]; link?: { label: string; href: string }; mailto?: boolean };
+type Msg = {
+  from: "user" | "agent";
+  text: string;
+  steps?: [string, string, string][];
+  link?: { label: string; href: string };
+  mailto?: boolean;
+  pending?: boolean;
+};
 
-// UI shell for the assistant. The agent backend is wired in the next phase;
-// until then every new question gets an honest "not connected yet" reply.
-export function AssistantWidget({ a }: { a: Dict["assistant"] }) {
+type AgentEvent =
+  | { event: "meta"; data: { thread_id: string; request_id: string } }
+  | { event: "token"; data: { t: string } }
+  | { event: "done"; data: { ms: number } }
+  | { event: "error"; data: { code: string; message: string } };
+
+// Reads a text/event-stream body and yields one parsed event per block.
+async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<AgentEvent> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    buf += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
+    let cut: number;
+    while ((cut = buf.indexOf("\n\n")) !== -1) {
+      const block = buf.slice(0, cut);
+      buf = buf.slice(cut + 2);
+      let event = "message";
+      let data = "";
+      for (const line of block.split("\n")) {
+        if (line.startsWith("event:")) event = line.slice(6).trim();
+        else if (line.startsWith("data:")) data += line.slice(5).trim();
+      }
+      if (data) yield { event, data: JSON.parse(data) } as AgentEvent;
+    }
+  }
+}
+
+// Chat popup for the assistant. Questions stream from the Python agent
+// service at /api/agent (see agent/main.py for the event contract).
+export function AssistantWidget({ a, lang }: { a: Dict["assistant"]; lang: Locale }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const threadRef = useRef<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>(() => [
     { from: "agent", text: a.greeting },
     { from: "user", text: a.sample.q },
@@ -40,11 +80,40 @@ export function AssistantWidget({ a }: { a: Dict["assistant"] }) {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [msgs, open]);
 
-  function ask(text: string) {
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  // Updates the last message (the agent reply being streamed).
+  const patchLast = (fn: (m: Msg) => Msg) => setMsgs((list) => [...list.slice(0, -1), fn(list[list.length - 1])]);
+
+  async function ask(text: string) {
     const q = text.trim();
-    if (!q) return;
-    setMsgs((m) => [...m, { from: "user", text: q }, { from: "agent", text: a.notLive, mailto: true }]);
+    if (!q || busy) return;
     setDraft("");
+    setBusy(true);
+    setMsgs((m) => [...m, { from: "user", text: q }, { from: "agent", text: "", pending: true }]);
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    let ok = false;
+    try {
+      const res = await fetch("/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+        body: JSON.stringify({ message: q, lang, thread_id: threadRef.current }),
+        signal: ctrl.signal,
+      });
+      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+      for await (const ev of readEvents(res.body)) {
+        if (ev.event === "meta") threadRef.current = ev.data.thread_id;
+        else if (ev.event === "token") patchLast((m) => ({ ...m, text: m.text + ev.data.t, pending: false }));
+        else if (ev.event === "done") ok = true;
+        else if (ev.event === "error") break;
+      }
+    } catch {
+      // network error, abort, or a non-2xx answer: fall through to the offline reply
+    } finally {
+      if (!ok && !ctrl.signal.aborted) patchLast(() => ({ from: "agent", text: a.offline, mailto: true }));
+      setBusy(false);
+    }
   }
 
   return (
@@ -62,7 +131,7 @@ export function AssistantWidget({ a }: { a: Dict["assistant"] }) {
         </header>
         <div className="chat-log" aria-live="polite">
           {msgs.map((m, i) => (
-            <div key={i} className={`msg msg-${m.from}`}>
+            <div key={i} className={`msg msg-${m.from}`} aria-busy={m.pending || undefined}>
               {m.steps && (
                 <ul className="steps" dir="ltr" aria-label="Agent trace">
                   {m.steps.map(([tool, arg, ms]) => (
@@ -71,7 +140,7 @@ export function AssistantWidget({ a }: { a: Dict["assistant"] }) {
                 </ul>
               )}
               <p>
-                {m.text}
+                {m.pending ? <span className="typing" aria-label={a.thinking}><i /><i /><i /></span> : m.text}
                 {m.mailto && <> <a href={`mailto:${links.email}`} dir="ltr">{links.email}</a></>}
               </p>
               {m.link && (
@@ -86,13 +155,13 @@ export function AssistantWidget({ a }: { a: Dict["assistant"] }) {
         </div>
         <div className="chips">
           {a.chips.map((c) => (
-            <button key={c} type="button" className="chip" onClick={() => ask(c)}>{c}</button>
+            <button key={c} type="button" className="chip" disabled={busy} onClick={() => ask(c)}>{c}</button>
           ))}
         </div>
         <form className="composer" onSubmit={(e) => { e.preventDefault(); ask(draft); }}>
           <label className="sr-only" htmlFor={`${panelId}-in`}>{a.placeholder}</label>
           <input id={`${panelId}-in`} ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={a.placeholder} autoComplete="off" />
-          <button type="submit" disabled={!draft.trim()}>{a.send}</button>
+          <button type="submit" disabled={busy || !draft.trim()}>{a.send}</button>
         </form>
       </div>
 
