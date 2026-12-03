@@ -8,14 +8,31 @@ Personal portfolio of Sherif Samy, AI engineer and co-founder of Scoutriq. Engli
 - `/en` and `/ar` routes, with `src/proxy.ts` picking the language from `Accept-Language`
 - All content lives in `src/content/site.ts` (facts) and `src/content/ui.ts` (interface text). The assistant reads the same file.
 
+## Layout
+
+- `src/`: the Next.js site
+- `agent/`: the assistant, a FastAPI service (Python 3.12). `POST /api/agent` streams Server-Sent Events to the chat widget.
+- `vercel.json`: one Vercel project with two services. `/api/*` goes to `agent`, everything else to the site.
+
 ## Run locally
 
 ```bash
 npm install
-npm run dev
+npm run dev            # site on http://localhost:3000
 ```
 
-Open http://localhost:3000.
+The assistant, in a second terminal (Windows paths; on macOS/Linux use `.venv/bin/python`):
+
+```bash
+cd agent
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements-dev.txt
+cd ..
+npm run dev:agent      # FastAPI on http://127.0.0.1:8000
+npm run test:agent     # pytest
+```
+
+In development, `next dev` proxies `/api/*` to the local agent (see `next.config.ts`).
 
 ## Docs
 

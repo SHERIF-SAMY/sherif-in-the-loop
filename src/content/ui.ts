@@ -26,7 +26,8 @@ const en = {
     status: "Preview",
     greeting:
       "Hi, I'm Sherif's assistant. I can answer questions about his work, send you links, pass a message to him, or book a call on his calendar.",
-    notLive: "I'm not connected yet. Sherif is wiring me up next. For now, email him at",
+    offline: "I couldn't reach my server just now. You can email Sherif at",
+    thinking: "Writing a reply",
     placeholder: "Ask about a project, or book a call",
     send: "Send",
     sample: {
@@ -124,7 +125,8 @@ const ar: Dict = {
     title: "مساعد شريف",
     status: "معاينة",
     greeting: "أهلاً، أنا مساعد شريف. أقدر أجاوبك عن شغله، وأبعتلك لينكات، وأوصله رسالتك، أو أحجزلك مكالمة على الكاليندر بتاعه.",
-    notLive: "أنا لسه مش متوصل. شريف هيوصلني في الخطوة الجاية. لحد كده ابعتله إيميل على",
+    offline: "معرفتش أوصل للسيرفر دلوقتي. تقدر تبعت لشريف إيميل على",
+    thinking: "بكتب الرد",
     placeholder: "اسأل عن مشروع، أو احجز مكالمة",
     send: "ابعت",
     sample: {

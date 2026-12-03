@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "dev:agent": "cd agent && .venv/Scripts/python -m uvicorn main:app --port 8000 --reload",
+    "test:agent": "cd agent && .venv/Scripts/python -m pytest -q"
   },
   "dependencies": {
     "next": "16.5.0",

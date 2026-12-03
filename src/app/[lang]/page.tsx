@@ -24,7 +24,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <Path d={d} lang={lang} />
         <Contact d={d} />
       </main>
-      <AssistantWidget a={d.assistant} />
+      <AssistantWidget a={d.assistant} lang={lang} />
     </>
   );
 }

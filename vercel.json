@@ -1,0 +1,57 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": "./",
+      "framework": "nextjs"
+    },
+    "agent": {
+      "root": "agent/",
+      "framework": "fastapi",
+      "entrypoint": "main:app"
+    }
+  },
+  "images": {
+    "sizes": [
+      16,
+      32,
+      48,
+      64,
+      96,
+      128,
+      256,
+      384,
+      640,
+      750,
+      828,
+      1080,
+      1200,
+      1920,
+      2048,
+      3840
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "minimumCacheTTL": 14400,
+    "localPatterns": [
+      {
+        "pathname": "^/(_next/static/media|img)/.*$"
+      }
+    ]
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "agent"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
+  ]
+}
