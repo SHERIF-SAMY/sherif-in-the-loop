@@ -1,20 +1,25 @@
 """Sherif's assistant: HTTP surface.
 
-Phase A0: the transport only. POST /api/agent streams Server-Sent Events back
-to the chat widget. The reply is a connection-test echo; the LangGraph agent
-replaces `echo_reply` in phase A1 without changing the event contract below.
+POST /api/agent streams Server-Sent Events to the chat widget. Event contract
+(one JSON object per `data:` line):
 
-Event contract (one JSON object per `data:` line):
-  meta  {"thread_id", "request_id"}   first event, always
-  token {"t"}                         a piece of the answer text
-  done  {"ms"}                        last event on success
-  error {"code", "message"}           last event on failure
+  meta   {"thread_id", "request_id", "mode"}   first event, always
+  step   {"tool", "arg", "ms"}                 a tool the agent used
+  links  {"items": [{"topic","label","url"}]}  official links to show as cards
+  token  {"t"}                                 a piece of the answer text
+  done   {"ms", "sources"}                     last event on success
+  error  {"code", "message"}                   last event on failure
+
+If the agent's keys are missing (GROQ_API_KEY, GEMINI_API_KEY, DATABASE_URL), the
+service runs in "echo" mode: a connection test that points visitors to Sherif's email.
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
+import logging
+import os
 import time
 import uuid
 from collections.abc import AsyncIterator
@@ -24,10 +29,13 @@ from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-VERSION = "0.1.0-a0"
+VERSION = "0.2.0-a1"
 PUBLIC_EMAIL = "sherif.ai.nlp@gmail.com"
 TOKEN_DELAY_S = 0.02
+REQUIRED_ENV = ("GROQ_API_KEY", "GEMINI_API_KEY", "DATABASE_URL")
+TURN_TIMEOUT_S = 45
 
+log = logging.getLogger("agent")
 app = FastAPI(title="sherif-in-the-loop agent", version=VERSION, docs_url=None, redoc_url=None)
 
 
@@ -40,6 +48,12 @@ class ChatRequest(BaseModel):
 def sse(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
+
+def agent_ready() -> bool:
+    return all(os.environ.get(k) for k in REQUIRED_ENV)
+
+
+# --- echo mode ----------------------------------------------------------------
 
 def echo_reply(message: str, lang: str) -> str:
     text = " ".join(message.split())
@@ -60,18 +74,77 @@ def chunks(text: str) -> list[str]:
     return [w if i == len(words) - 1 else w + " " for i, w in enumerate(words)]
 
 
+async def echo_events(req: ChatRequest) -> AsyncIterator[str]:
+    for piece in chunks(echo_reply(req.message, req.lang)):
+        yield sse("token", {"t": piece})
+        await asyncio.sleep(TOKEN_DELAY_S)
+
+
+# --- agent mode -----------------------------------------------------------------
+
+_graph = None
+
+
+async def get_graph():
+    """Build the graph once per function instance and reuse it across requests."""
+    global _graph
+    if _graph is None:
+        from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+
+        from sherif_agent.embed import GeminiEmbedder
+        from sherif_agent.graph import Deps, build_graph, groq_llm
+        from sherif_agent.store import PgStore, pool
+
+        p = await pool()
+        _graph = build_graph(Deps(groq_llm(), PgStore(p), GeminiEmbedder()), AsyncPostgresSaver(p))
+    return _graph
+
+
+async def agent_events(graph, req: ChatRequest, thread_id: str, sources: list[str]) -> AsyncIterator[str]:
+    from langchain_core.messages import AIMessageChunk, HumanMessage, ToolMessage
+
+    config = {"configurable": {"thread_id": thread_id, "lang": req.lang}, "recursion_limit": 10}
+    stream = graph.astream({"messages": [HumanMessage(req.message)]}, config, stream_mode=["messages", "updates"])
+    async for mode, payload in stream:
+        if mode == "messages":
+            msg, meta = payload
+            if meta.get("langgraph_node") == "agent" and isinstance(msg, AIMessageChunk) and isinstance(msg.content, str) and msg.content:
+                yield sse("token", {"t": msg.content})
+        elif mode == "updates" and "tools" in payload:
+            for m in payload["tools"]["messages"]:
+                if not isinstance(m, ToolMessage):
+                    continue
+                art = m.artifact or {}
+                yield sse("step", {"tool": m.name, "arg": art.get("arg", ""), "ms": art.get("ms", 0)})
+                if art.get("links"):
+                    yield sse("links", {"items": art["links"]})
+                sources.extend(s for s in art.get("sources", []) if s not in sources)
+
+
+# --- HTTP ---------------------------------------------------------------------------
+
 async def stream_reply(req: ChatRequest) -> AsyncIterator[str]:
     started = time.perf_counter()
     thread_id = str(req.thread_id or uuid.uuid4())
-    yield sse("meta", {"thread_id": thread_id, "request_id": uuid.uuid4().hex})
+    mode = "agent" if agent_ready() else "echo"
+    yield sse("meta", {"thread_id": thread_id, "request_id": uuid.uuid4().hex, "mode": mode})
+    sources: list[str] = []
     try:
-        for piece in chunks(echo_reply(req.message, req.lang)):
-            yield sse("token", {"t": piece})
-            await asyncio.sleep(TOKEN_DELAY_S)
+        async with asyncio.timeout(TURN_TIMEOUT_S):
+            if mode == "agent":
+                async for ev in agent_events(await get_graph(), req, thread_id, sources):
+                    yield ev
+            else:
+                async for ev in echo_events(req):
+                    yield ev
+    except TimeoutError:
+        yield sse("error", {"code": "timeout", "message": "The assistant took too long to answer."})
+        return
     except Exception:  # never leak internals to the browser
+        log.exception("agent turn failed")
         yield sse("error", {"code": "internal", "message": "Something went wrong."})
         return
-    yield sse("done", {"ms": round((time.perf_counter() - started) * 1000)})
+    yield sse("done", {"ms": round((time.perf_counter() - started) * 1000), "sources": sources})
 
 
 @app.post("/api/agent")
@@ -85,4 +158,4 @@ async def chat(req: ChatRequest) -> StreamingResponse:
 
 @app.get("/api/agent/health")
 async def health() -> dict:
-    return {"ok": True, "version": VERSION}
+    return {"ok": True, "version": VERSION, "mode": "agent" if agent_ready() else "echo"}

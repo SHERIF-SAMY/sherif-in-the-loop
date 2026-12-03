@@ -1,0 +1,105 @@
+"""The assistant's LangGraph graph (phase A1: knowledge Q&A and links).
+
+    START -> agent --(tool calls)--> tools -> agent --(no tool calls)--> END
+
+A1 keeps the graph minimal on purpose. A2 adds input/output guards around it, and
+A3 adds a confirm interrupt before any tool with a side effect.
+"""
+
+
+import json
+import time
+from dataclasses import dataclass
+from typing import Literal
+
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
+from langchain_core.runnables import RunnableConfig
+from langchain_core.tools import tool
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.graph import END, START, MessagesState, StateGraph
+from langgraph.prebuilt import ToolNode, tools_condition
+
+from . import links as link_registry
+from .prompts import LANGUAGE, SYSTEM
+from .retrieval import Embedder, Store, hybrid_search
+
+MODEL = "openai/gpt-oss-120b"
+HISTORY = 12  # messages sent to the model per turn; the full thread stays in the checkpoint
+RECURSION_LIMIT = 10  # agent/tool round trips per turn
+
+
+@dataclass
+class Deps:
+    llm: BaseChatModel
+    store: Store
+    embedder: Embedder
+
+
+def groq_llm() -> BaseChatModel:
+    from langchain_groq import ChatGroq
+
+    return ChatGroq(
+        model=MODEL,
+        temperature=0.2,
+        reasoning_effort="low",
+        max_tokens=800,
+        request_timeout=25,
+        max_retries=2,
+        streaming=True,
+    )
+
+
+def _lang(config: RunnableConfig) -> Literal["en", "ar"]:
+    return config.get("configurable", {}).get("lang", "en")
+
+
+def build_tools(deps: Deps):
+    Topic = Literal[tuple(link_registry.topics())]  # type: ignore[valid-type]
+
+    @tool(response_format="content_and_artifact")
+    async def search_knowledge(query: str, config: RunnableConfig) -> tuple[str, dict]:
+        """Search the facts about Sherif: projects, Scoutriq, skills, awards, education, experience, contact.
+        Use a short, specific query, in English or Arabic. Returns passages with a source_id."""
+        t0 = time.perf_counter()
+        hits = await hybrid_search(deps.store, deps.embedder, query, _lang(config), k=4)
+        passages = [{"source_id": h.source_id, "title": h.title, "text": h.text} for h in hits]
+        content = json.dumps(passages, ensure_ascii=False) if passages else "No matching facts found."
+        return content, {"ms": round((time.perf_counter() - t0) * 1000), "arg": query, "sources": [h.source_id for h in hits]}
+
+    @tool(response_format="content_and_artifact")
+    async def get_links(topics: list[Topic], config: RunnableConfig) -> tuple[str, dict]:  # type: ignore[valid-type]
+        """Get official links to show the visitor as cards. Topics: email, linkedin, github, huggingface,
+        cv, site, or a project slug (renthub, fine-tuning, nl-to-sql, procurement-agents, booking-agent)."""
+        t0 = time.perf_counter()
+        found = link_registry.get_links(list(topics), _lang(config))
+        content = json.dumps([{"topic": x["topic"], "label": x["label"]} for x in found], ensure_ascii=False)
+        return content, {"ms": round((time.perf_counter() - t0) * 1000), "arg": ", ".join(topics), "links": found}
+
+    return [search_knowledge, get_links]
+
+
+def _recent(messages: list[BaseMessage], n: int = HISTORY) -> list[BaseMessage]:
+    """Last n messages, starting at a visitor message so no tool result is cut from its call."""
+    recent = messages[-n:]
+    while recent and not isinstance(recent[0], HumanMessage):
+        recent = recent[1:]
+    return recent or messages[-1:]
+
+
+def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None = None):
+    tools = build_tools(deps)
+    llm = deps.llm.bind_tools(tools)
+
+    async def agent(state: MessagesState, config: RunnableConfig):
+        system = SystemMessage(SYSTEM.format(language=LANGUAGE[_lang(config)]))
+        reply = await llm.ainvoke([system, *_recent(state["messages"])], config)
+        return {"messages": [reply]}
+
+    g = StateGraph(MessagesState)
+    g.add_node("agent", agent)
+    g.add_node("tools", ToolNode(tools))
+    g.add_edge(START, "agent")
+    g.add_conditional_edges("agent", tools_condition, {"tools": "tools", END: END})
+    g.add_edge("tools", "agent")
+    return g.compile(checkpointer=checkpointer)

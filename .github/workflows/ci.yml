@@ -23,6 +23,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - name: Knowledge file matches src/content
+        run: npm run knowledge && git diff --exit-code agent/knowledge/site.json
       - run: npm run build
 
   agent:
