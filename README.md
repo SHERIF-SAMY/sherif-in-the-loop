@@ -1,4 +1,4 @@
-# Sherif Samy — Portfolio
+# sherif-in-the-loop
 
 Personal portfolio of Sherif Samy, AI engineer and co-founder of Scoutriq. English and Arabic (RTL), light and dark mode, and an AI assistant that answers questions about his work and books meetings on his calendar.
 
