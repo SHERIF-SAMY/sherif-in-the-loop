@@ -10,6 +10,10 @@ import asyncio
 import sys
 
 from sherif_agent import kb
+
+from sherif_agent.env import load_local_env
+
+load_local_env()
 from sherif_agent.embed import GeminiEmbedder
 from sherif_agent.store import PgStore, pool
 

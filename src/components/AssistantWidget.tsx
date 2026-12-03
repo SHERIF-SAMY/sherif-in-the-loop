@@ -10,7 +10,7 @@ type Msg = {
   from: "user" | "agent";
   text: string;
   steps?: [string, string, string][];
-  link?: { label: string; href: string };
+  links?: { label: string; href: string }[];
   mailto?: boolean;
   pending?: boolean;
 };
@@ -18,6 +18,8 @@ type Msg = {
 type AgentEvent =
   | { event: "meta"; data: { thread_id: string; request_id: string } }
   | { event: "token"; data: { t: string } }
+  | { event: "step"; data: { tool: string; arg: string; ms: number } }
+  | { event: "links"; data: { items: { topic: string; label: string; url: string }[] } }
   | { event: "done"; data: { ms: number } }
   | { event: "error"; data: { code: string; message: string } };
 
@@ -45,6 +47,17 @@ async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<Age
   }
 }
 
+// "https://github.com/SHERIF-SAMY/x" -> "github.com/SHERIF-SAMY/x"; "mailto:a@b" -> "a@b"
+function shortUrl(href: string): string {
+  if (href.startsWith("mailto:")) return href.slice(7);
+  try {
+    const u = new URL(href);
+    return (u.host + u.pathname).replace(/^www\./, "").replace(/\/$/, "");
+  } catch {
+    return href;
+  }
+}
+
 // Chat popup for the assistant. Questions stream from the Python agent
 // service at /api/agent (see agent/main.py for the event contract).
 export function AssistantWidget({ a, lang }: { a: Dict["assistant"]; lang: Locale }) {
@@ -56,7 +69,7 @@ export function AssistantWidget({ a, lang }: { a: Dict["assistant"]; lang: Local
   const [msgs, setMsgs] = useState<Msg[]>(() => [
     { from: "agent", text: a.greeting },
     { from: "user", text: a.sample.q },
-    { from: "agent", text: a.sample.a, steps: a.sample.steps, link: { label: a.sample.link, href: "https://github.com/SHERIF-SAMY/Graduation_Project_FCI" } },
+    { from: "agent", text: a.sample.a, steps: a.sample.steps, links: [{ label: a.sample.link, href: "https://github.com/SHERIF-SAMY/Graduation_Project_FCI" }] },
   ]);
   const panelId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -105,7 +118,17 @@ export function AssistantWidget({ a, lang }: { a: Dict["assistant"]; lang: Local
       for await (const ev of readEvents(res.body)) {
         if (ev.event === "meta") threadRef.current = ev.data.thread_id;
         else if (ev.event === "token") patchLast((m) => ({ ...m, text: m.text + ev.data.t, pending: false }));
-        else if (ev.event === "done") ok = true;
+        else if (ev.event === "step") {
+          const { tool, arg, ms } = ev.data;
+          patchLast((m) => ({ ...m, steps: [...(m.steps ?? []), [tool, arg, `${ms} ms`]] }));
+        } else if (ev.event === "links") {
+          const items = ev.data.items.map((x) => ({ label: x.label, href: x.url }));
+          patchLast((m) => ({ ...m, links: [...(m.links ?? []), ...items] }));
+        }
+        else if (ev.event === "done") {
+          ok = true;
+          patchLast((m) => ({ ...m, pending: false }));
+        }
         else if (ev.event === "error") break;
       }
     } catch {
@@ -134,21 +157,21 @@ export function AssistantWidget({ a, lang }: { a: Dict["assistant"]; lang: Local
             <div key={i} className={`msg msg-${m.from}`} aria-busy={m.pending || undefined}>
               {m.steps && (
                 <ul className="steps" dir="ltr" aria-label="Agent trace">
-                  {m.steps.map(([tool, arg, ms]) => (
-                    <li key={tool}><code>{tool}</code><span className="arg">{arg}</span><span className="ms">{ms}</span></li>
+                  {m.steps.map(([tool, arg, ms], j) => (
+                    <li key={j}><code>{tool}</code><span className="arg">{arg}</span><span className="ms">{ms}</span></li>
                   ))}
                 </ul>
               )}
-              <p>
+              <p hidden={!m.pending && !m.text && !m.mailto}>
                 {m.pending ? <span className="typing" aria-label={a.thinking}><i /><i /><i /></span> : m.text}
                 {m.mailto && <> <a href={`mailto:${links.email}`} dir="ltr">{links.email}</a></>}
               </p>
-              {m.link && (
-                <a className="link-card" href={m.link.href}>
-                  <span>{m.link.label}</span>
-                  <small dir="ltr">github.com/SHERIF-SAMY</small>
+              {m.links?.map((l) => (
+                <a key={l.href} className="link-card" href={l.href} target={l.href.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer">
+                  <span>{l.label}</span>
+                  <small dir="ltr">{shortUrl(l.href)}</small>
                 </a>
-              )}
+              ))}
             </div>
           ))}
           <div ref={endRef} />

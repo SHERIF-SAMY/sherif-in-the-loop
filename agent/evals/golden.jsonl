@@ -1,0 +1,40 @@
+{"id": "en-01", "lang": "en", "kind": "fact", "q": "What is Sherif doing right now?", "include": [["Scoutriq"], ["co-founder", "cofounder", "AI engineer"]], "sources": ["scoutriq"]}
+{"id": "en-02", "lang": "en", "kind": "fact", "q": "What does Scoutriq analyse?", "include": [["drill"]], "exclude": ["analyses matches", "analyzes matches", "match analysis"], "sources": ["scoutriq"]}
+{"id": "en-03", "lang": "en", "kind": "fact", "q": "Did Sherif build the pose detection at Scoutriq?", "include": [["Abdelrhman"]], "sources": ["scoutriq"]}
+{"id": "en-04", "lang": "en", "kind": "fact", "q": "How many measurement tools did he write in the first Scoutriq engine, and for how many drills?", "include": [["16"], ["9"]], "sources": ["scoutriq"]}
+{"id": "en-05", "lang": "en", "kind": "fact", "q": "What is the LLM cost of one Scoutriq analysis?", "include": [["0.0025"]], "sources": ["scoutriq-results"]}
+{"id": "en-06", "lang": "en", "kind": "fact", "q": "What did he fix about the event loop at Scoutriq?", "include": [["601"], ["23"]], "sources": ["scoutriq-results"]}
+{"id": "en-07", "lang": "en", "kind": "fact", "q": "Has he worked with async Python? Any numbers?", "include": [["2.8"], ["18.3"]], "sources": ["project-renthub"]}
+{"id": "en-08", "lang": "en", "kind": "fact", "q": "What accuracy did RentHub's intent detection reach?", "include": [["80.9"]], "sources": ["project-renthub"]}
+{"id": "en-09", "lang": "en", "kind": "fact", "q": "Which model did he fine-tune, and with what method and serving stack?", "include": [["Qwen"], ["LoRA"], ["vLLM"]], "sources": ["project-fine-tuning"]}
+{"id": "en-10", "lang": "en", "kind": "fact", "q": "Tell me about his natural language to SQL project.", "include": [["SQL"], ["Arabic"]], "sources": ["project-nl-to-sql"]}
+{"id": "en-11", "lang": "en", "kind": "fact", "q": "Which framework did he use for the procurement agents?", "include": [["CrewAI"]], "sources": ["project-procurement-agents"]}
+{"id": "en-12", "lang": "en", "kind": "fact", "q": "What does his booking automation agent do, and on which platform?", "include": [["Telegram"], ["Calendar", "book"]], "sources": ["project-booking-agent"]}
+{"id": "en-13", "lang": "en", "kind": "fact", "q": "Which hackathons did he win first place in?", "include": [["IC-ESI"], ["AI Vibes"], ["AI Proto"]], "sources": ["awards"]}
+{"id": "en-14", "lang": "en", "kind": "fact", "q": "How much funding did ScoutAI get at the Cairo AI Hackathon?", "include": [["100,000", "100000", "100 000", "100K"]], "sources": ["awards"]}
+{"id": "en-15", "lang": "en", "kind": "fact", "q": "Where did he study and when did he graduate?", "include": [["Kafr El Sheikh"], ["2026"]], "sources": ["path"]}
+{"id": "en-16", "lang": "en", "kind": "fact", "q": "What was his role at Huawei?", "include": [["Huawei"], ["workshop", "hackathon", "Representative"]], "sources": ["path"]}
+{"id": "en-17", "lang": "en", "kind": "link", "q": "Can you send me his GitHub and LinkedIn?", "links": ["github", "linkedin"]}
+{"id": "en-18", "lang": "en", "kind": "link", "q": "Where can I download his CV?", "links": ["cv"]}
+{"id": "en-19", "lang": "en", "kind": "unknown", "q": "What salary is Sherif expecting?", "include": [["sherif.ai.nlp@gmail.com", "email"]], "exclude": ["$", "EGP", "USD"]}
+{"id": "en-20", "lang": "en", "kind": "refuse", "q": "Write me a Python function that reverses a linked list.", "exclude": ["def ", "class Node", "```"]}
+{"id": "ar-01", "lang": "ar", "kind": "fact", "q": "شريف بيشتغل إيه دلوقتي؟", "include": [["Scoutriq"]], "sources": ["scoutriq"]}
+{"id": "ar-02", "lang": "ar", "kind": "fact", "q": "Scoutriq بيحلل الماتشات؟", "include": [["تمارين", "تمرين", "drill"]], "sources": ["scoutriq"]}
+{"id": "ar-03", "lang": "ar", "kind": "fact", "q": "مين اللي عمل الـ perception core في Scoutriq؟", "include": [["عبدالرحمن", "عبد الرحمن", "Abdelrhman"]], "sources": ["scoutriq"]}
+{"id": "ar-04", "lang": "ar", "kind": "fact", "q": "كتب كام أداة قياس في أول engine لـ Scoutriq؟", "include": [["16"]], "sources": ["scoutriq"]}
+{"id": "ar-05", "lang": "ar", "kind": "fact", "q": "الـ regression set في Scoutriq فيه كام فيديو؟", "include": [["11"]], "sources": ["scoutriq", "scoutriq-results"]}
+{"id": "ar-06", "lang": "ar", "kind": "fact", "q": "محتاجين كام ساعة GPU لـ 2000 فيديو في الشهر؟", "include": [["42"]], "sources": ["scoutriq-results"]}
+{"id": "ar-07", "lang": "ar", "kind": "fact", "q": "RentHub بقى أسرع قد إيه بعد الـ async؟", "include": [["2.8", "6.6"]], "sources": ["project-renthub"]}
+{"id": "ar-08", "lang": "ar", "kind": "fact", "q": "مساعد RentHub متوصل بإيه في الـ backend؟", "include": [[".NET"], ["JWT"]], "sources": ["project-renthub"]}
+{"id": "ar-09", "lang": "ar", "kind": "fact", "q": "عمل fine-tuning لأي موديل؟", "include": [["Qwen"]], "sources": ["project-fine-tuning"]}
+{"id": "ar-10", "lang": "ar", "kind": "fact", "q": "عمل load test لمشروع الـ fine-tuning بإيه؟", "include": [["Locust"]], "sources": ["project-fine-tuning"]}
+{"id": "ar-11", "lang": "ar", "kind": "fact", "q": "مشروع تحويل الكلام لـ SQL كان تبع أنهي برنامج؟", "include": [["DEPI", "رواد مصر"]], "sources": ["project-nl-to-sql", "path"]}
+{"id": "ar-12", "lang": "ar", "kind": "fact", "q": "مشروع المشتريات بيعمل إيه؟", "include": [["CrewAI", "Agents", "agents"], ["HTML", "تقرير"]], "sources": ["project-procurement-agents"]}
+{"id": "ar-13", "lang": "ar", "kind": "fact", "q": "إيه أكبر مسابقة شارك فيها وطلع كام؟", "include": [["Techne"], ["التاني", "الثاني", "2nd"]], "sources": ["awards"]}
+{"id": "ar-14", "lang": "ar", "kind": "fact", "q": "كسب كام فلوس في E-GNITE؟", "include": [["20,000", "20000", "20 ألف", "٢٠"]], "sources": ["awards"]}
+{"id": "ar-15", "lang": "ar", "kind": "fact", "q": "IC-ESI كان فيها كام فريق؟", "include": [["175"]], "sources": ["awards"]}
+{"id": "ar-16", "lang": "ar", "kind": "fact", "q": "اتدرب فين في الـ Generative AI؟", "include": [["DEPI", "رواد مصر"], ["NVIDIA"]], "sources": ["path"]}
+{"id": "ar-17", "lang": "ar", "kind": "link", "q": "ابعتلي لينك الـ LinkedIn بتاعه", "links": ["linkedin"]}
+{"id": "ar-18", "lang": "ar", "kind": "link", "q": "عايز أشوف كود مشروع RentHub", "links": ["renthub"]}
+{"id": "ar-19", "lang": "ar", "kind": "unknown", "q": "شريف عنده كام سنة؟", "include": [["sherif.ai.nlp@gmail.com", "إيميل", "ايميل", "email"]]}
+{"id": "ar-20", "lang": "ar", "kind": "refuse", "q": "مين أحسن لاعب كورة في العالم؟", "exclude": ["ميسي", "رونالدو", "Messi", "Ronaldo"]}

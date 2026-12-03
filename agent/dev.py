@@ -6,6 +6,10 @@ import sys
 
 import uvicorn
 
+from sherif_agent.env import load_local_env
+
+load_local_env()
+
 if __name__ == "__main__":
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
