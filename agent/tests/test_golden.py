@@ -33,3 +33,8 @@ def test_scorer():
     assert score(case, "From 18.3s to ٢٫٨s", [], ["project-renthub.ar"]).passed
     r = score(case, "It got faster in the match", [], [])
     assert not r.passed and r.retrieval_hit is False and len(r.reasons) == 3
+
+
+def test_scorer_unifies_dashes_and_digits():
+    case = {"id": "x", "include": [["IC-ESI"], ["20,000"]]}
+    assert score(case, "IC‑ESI won, prize ٢٠٬٠٠٠ EGP", [], []).passed

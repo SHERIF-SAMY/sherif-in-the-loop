@@ -45,7 +45,11 @@ def database_url() -> str | None:
 
 
 async def _configure(conn: AsyncConnection) -> None:
-    await register_vector_async(conn)
+    try:
+        await register_vector_async(conn)
+    except Exception:  # fresh database: the pgvector extension isn't created yet
+        await conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
+        await register_vector_async(conn)
 
 
 async def pool() -> AsyncConnectionPool:

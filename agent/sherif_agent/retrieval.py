@@ -7,6 +7,8 @@ Two stores implement the same interface:
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -16,6 +18,8 @@ from .kb import Chunk, Lang, terms
 
 RRF_K = 60  # standard constant from Cormack et al. (2009)
 CANDIDATES = 20  # per retriever, before fusion
+
+log = logging.getLogger("agent.retrieval")
 
 
 @dataclass(frozen=True)
@@ -50,10 +54,18 @@ class Embedder(Protocol):
 
 async def hybrid_search(store: Store, embedder: Embedder, query: str, lang: Lang | None, k: int = 5) -> list[Hit]:
     """Search both languages' docs (facts are the same in each), preferring the visitor's language on ties."""
-    vec = await embedder.embed_query(query)
-    v_rank = await store.vector_ranking(vec, None, CANDIDATES)
-    t = terms(query)
-    k_rank = await store.keyword_ranking(t, None, CANDIDATES) if t else []
+    async def by_meaning() -> list[str]:
+        try:
+            return await store.vector_ranking(await embedder.embed_query(query), None, CANDIDATES)
+        except Exception:  # embedding API down or rate-limited: keyword search still answers
+            log.warning("vector search failed, using keywords only", exc_info=True)
+            return []
+
+    async def by_words() -> list[str]:
+        t = terms(query)
+        return await store.keyword_ranking(t, None, CANDIDATES) if t else []
+
+    v_rank, k_rank = await asyncio.gather(by_meaning(), by_words())
     fused = rrf([v_rank, k_rank])
     found = await store.fetch(list(fused))
     # One hit per fact: the EN and AR versions of a doc count once, scored by the better

@@ -112,8 +112,9 @@ async def agent_events(graph, req: ChatRequest, thread_id: str, sources: list[st
             msg, meta = payload
             if meta.get("langgraph_node") == "agent" and isinstance(msg, AIMessageChunk) and isinstance(msg.content, str) and msg.content:
                 yield sse("token", {"t": msg.content})
-        elif mode == "updates" and "tools" in payload:
-            for m in payload["tools"]["messages"]:
+        elif mode == "updates" and ("retrieve" in payload or "tools" in payload):
+            node = payload.get("retrieve") or payload["tools"]
+            for m in node["messages"]:
                 if not isinstance(m, ToolMessage):
                     continue
                 art = m.artifact or {}

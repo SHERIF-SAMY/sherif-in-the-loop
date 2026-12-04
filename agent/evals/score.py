@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 GOLDEN = Path(__file__).with_name("golden.jsonl")
-_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٫٬", "0123456789.,")
+_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٫٬‐‑‒–—−  ", "0123456789.,------  ")
 
 
 def load_golden(path: Path = GOLDEN) -> list[dict]:
@@ -17,7 +17,7 @@ def load_golden(path: Path = GOLDEN) -> list[dict]:
 
 
 def norm(text: str) -> str:
-    """Arabic-Indic digits to ASCII, case-folded, whitespace collapsed."""
+    """Arabic-Indic digits to ASCII, dash and no-break-space variants unified, case-folded, whitespace collapsed."""
     return re.sub(r"\s+", " ", text.translate(_DIGITS)).casefold()
 
 

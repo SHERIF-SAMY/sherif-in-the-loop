@@ -103,3 +103,13 @@ def test_chunk_hash_changes_with_text():
     a = Chunk("x#0", "x.en", "en", "T", "one", "u")
     b = Chunk("x#0", "x.en", "en", "T", "two", "u")
     assert a.hash != b.hash
+
+
+class DownEmbedder(HashEmbedder):
+    async def embed_query(self, text):
+        raise RuntimeError("503 UNAVAILABLE")
+
+
+async def test_keyword_search_survives_embedding_outage(store):
+    hits = await hybrid_search(store, DownEmbedder(), "RentHub 18.3", "en", k=3)
+    assert hits and hits[0].source_id.startswith("project-renthub")

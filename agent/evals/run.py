@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import math
 import os
 import statistics
 import sys
@@ -104,7 +105,7 @@ async def main() -> int:
         "retrieval_hit_rate": round(sum(ret) / len(ret), 3) if ret else None,
         "first_token_p50_s": statistics.median(ft) if ft else None,
         "total_p50_s": statistics.median(tot) if tot else None,
-        "total_p95_s": sorted(tot)[max(0, int(len(tot) * 0.95) - 1)] if tot else None,
+        "total_p95_s": sorted(tot)[min(len(tot) - 1, math.ceil(len(tot) * 0.95) - 1)] if tot else None,
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     RESULTS.mkdir(exist_ok=True)

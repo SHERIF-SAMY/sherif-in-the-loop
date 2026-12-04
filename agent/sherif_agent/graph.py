@@ -1,6 +1,10 @@
 """The assistant's LangGraph graph (phase A1: knowledge Q&A and links).
 
-    START -> agent --(tool calls)--> tools -> agent --(no tool calls)--> END
+    START -> retrieve -> agent --(tool calls)--> tools -> agent --(no tool calls)--> END
+
+`retrieve` searches the knowledge base with the visitor's message before the model runs, so
+every answer is grounded (the model can't skip the search) and the common case needs one
+model call instead of two. The model can still search again with a better query.
 
 A1 keeps the graph minimal on purpose. A2 adds input/output guards around it, and
 A3 adds a confirm interrupt before any tool with a side effect.
@@ -9,11 +13,12 @@ A3 adds a confirm interrupt before any tool with a side effect.
 
 import json
 import time
+import uuid
 from dataclasses import dataclass
 from typing import Literal
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import tool
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -89,7 +94,15 @@ def _recent(messages: list[BaseMessage], n: int = HISTORY) -> list[BaseMessage]:
 
 def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None = None):
     tools = build_tools(deps)
+    search = tools[0]
     llm = deps.llm.bind_tools(tools)
+
+    async def retrieve(state: MessagesState, config: RunnableConfig):
+        """Search with the visitor's own words, recorded as an ordinary search_knowledge call."""
+        query = state["messages"][-1].content[:500]
+        call = {"name": search.name, "args": {"query": query}, "id": f"pre_{uuid.uuid4().hex[:12]}", "type": "tool_call"}
+        result = await search.ainvoke(call, config)
+        return {"messages": [AIMessage("", tool_calls=[call]), result]}
 
     async def agent(state: MessagesState, config: RunnableConfig):
         system = SystemMessage(SYSTEM.format(language=LANGUAGE[_lang(config)]))
@@ -97,9 +110,11 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None = None):
         return {"messages": [reply]}
 
     g = StateGraph(MessagesState)
+    g.add_node("retrieve", retrieve)
     g.add_node("agent", agent)
     g.add_node("tools", ToolNode(tools))
-    g.add_edge(START, "agent")
+    g.add_edge(START, "retrieve")
+    g.add_edge("retrieve", "agent")
     g.add_conditional_edges("agent", tools_condition, {"tools": "tools", END: END})
     g.add_edge("tools", "agent")
     return g.compile(checkpointer=checkpointer)

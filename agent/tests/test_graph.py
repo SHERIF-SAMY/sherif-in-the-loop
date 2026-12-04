@@ -36,7 +36,6 @@ class ScriptedLLM(GenericFakeChatModel):
 def script():
     return iter(
         [
-            AIMessage("", tool_calls=[{"name": "search_knowledge", "args": {"query": "RentHub async speedup"}, "id": "c1"}]),
             AIMessage("", tool_calls=[{"name": "get_links", "args": {"topics": ["renthub", "github"]}, "id": "c2"}]),
             AIMessage("He made RentHub fully async: 2.8s instead of 18.3s for 10 concurrent users."),
         ]
@@ -110,3 +109,13 @@ async def test_get_links_rejects_topics_outside_the_registry(deps):
     get_links = build_tools(deps)[1]
     with pytest.raises(Exception):
         await get_links.ainvoke({"topics": ["https://evil.example"]})
+
+
+async def test_every_turn_is_grounded_even_if_the_model_calls_no_tool(deps):
+    deps.llm = ScriptedLLM(messages=iter([AIMessage("He won IC-ESI.")]))
+    graph = build_graph(deps, InMemorySaver())
+    out = await graph.ainvoke({"messages": [("user", "Which hackathons did he win?")]}, {"configurable": {"thread_id": "t2", "lang": "en"}})
+    tool_msgs = [m for m in out["messages"] if m.type == "tool"]
+    assert [m.name for m in tool_msgs] == ["search_knowledge"]
+    assert tool_msgs[0].artifact["arg"] == "Which hackathons did he win?"
+    assert tool_msgs[0].artifact["sources"]
