@@ -39,6 +39,11 @@ CREATE INDEX IF NOT EXISTS kb_chunks_tsv_idx ON kb_chunks USING gin (tsv);
 _pool: AsyncConnectionPool | None = None
 
 
+def database_url() -> str | None:
+    """Prefer Neon's direct connection; the Vercel Neon integration sets both."""
+    return os.environ.get("DATABASE_URL_UNPOOLED") or os.environ.get("DATABASE_URL")
+
+
 async def _configure(conn: AsyncConnection) -> None:
     await register_vector_async(conn)
 
@@ -48,7 +53,7 @@ async def pool() -> AsyncConnectionPool:
     global _pool
     if _pool is None:
         _pool = AsyncConnectionPool(
-            os.environ["DATABASE_URL"],
+            database_url(),
             min_size=0,
             max_size=4,
             open=False,

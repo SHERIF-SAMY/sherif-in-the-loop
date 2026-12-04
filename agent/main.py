@@ -10,7 +10,8 @@ POST /api/agent streams Server-Sent Events to the chat widget. Event contract
   done   {"ms", "sources"}                     last event on success
   error  {"code", "message"}                   last event on failure
 
-If the agent's keys are missing (GROQ_API_KEY, GEMINI_API_KEY, DATABASE_URL), the
+If the agent's keys are missing (GROQ_API_KEY, GEMINI_API_KEY, and DATABASE_URL or
+DATABASE_URL_UNPOOLED from the Vercel Neon integration), the
 service runs in "echo" mode: a connection test that points visitors to Sherif's email.
 """
 
@@ -32,7 +33,6 @@ from pydantic import BaseModel, Field
 VERSION = "0.2.0-a1"
 PUBLIC_EMAIL = "sherif.ai.nlp@gmail.com"
 TOKEN_DELAY_S = 0.02
-REQUIRED_ENV = ("GROQ_API_KEY", "GEMINI_API_KEY", "DATABASE_URL")
 TURN_TIMEOUT_S = 45
 
 log = logging.getLogger("agent")
@@ -50,7 +50,9 @@ def sse(event: str, data: dict) -> str:
 
 
 def agent_ready() -> bool:
-    return all(os.environ.get(k) for k in REQUIRED_ENV)
+    keys = os.environ.get("GROQ_API_KEY") and os.environ.get("GEMINI_API_KEY")
+    db = os.environ.get("DATABASE_URL_UNPOOLED") or os.environ.get("DATABASE_URL")
+    return bool(keys and db)
 
 
 # --- echo mode ----------------------------------------------------------------
