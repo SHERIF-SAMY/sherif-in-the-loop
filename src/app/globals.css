@@ -338,7 +338,7 @@ p { margin: 0 0 1em; }
 .chat-close:hover { background: rgba(255,255,255,0.12); }
 .chat-log { flex: 1; overflow-y: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 12px; background: var(--bg); }
 .msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; font-size: 0.95rem; line-height: 1.5; }
-.msg p { margin: 0; }
+.msg p { margin: 0; white-space: pre-line; }
 .msg-user { align-self: flex-end; background: var(--solid); color: var(--on-solid); border-end-end-radius: 4px; }
 .msg-agent { align-self: flex-start; background: var(--surface); border: 1px solid var(--rule); border-end-start-radius: 4px; }
 .steps { list-style: none; margin: 0 0 8px; padding: 0 0 0 4px; border-left: 2px solid var(--cobalt); font-size: 0.8rem; }

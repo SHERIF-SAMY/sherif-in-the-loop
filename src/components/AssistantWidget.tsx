@@ -107,6 +107,7 @@ export function AssistantWidget({ a, lang }: { a: Dict["assistant"]; lang: Local
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     let ok = false;
+    let fallback = a.offline;
     try {
       const res = await fetch("/api/agent", {
         method: "POST",
@@ -129,12 +130,15 @@ export function AssistantWidget({ a, lang }: { a: Dict["assistant"]; lang: Local
           ok = true;
           patchLast((m) => ({ ...m, pending: false }));
         }
-        else if (ev.event === "error") break;
+        else if (ev.event === "error") {
+          if (ev.data.code === "busy") fallback = a.busy;
+          break;
+        }
       }
     } catch {
       // network error, abort, or a non-2xx answer: fall through to the offline reply
     } finally {
-      if (!ok && !ctrl.signal.aborted) patchLast(() => ({ from: "agent", text: a.offline, mailto: true }));
+      if (!ok && !ctrl.signal.aborted) patchLast(() => ({ from: "agent", text: fallback, mailto: true }));
       setBusy(false);
     }
   }

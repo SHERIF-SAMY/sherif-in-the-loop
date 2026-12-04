@@ -27,6 +27,7 @@ const en = {
     greeting:
       "Hi, I'm Sherif's assistant. I can answer questions about his work, send you links, pass a message to him, or book a call on his calendar.",
     offline: "I couldn't reach my server just now. You can email Sherif at",
+    busy: "I've answered a lot of questions today and hit my limit for now. You can email Sherif at",
     thinking: "Writing a reply",
     placeholder: "Ask about a project, or book a call",
     send: "Send",
@@ -126,6 +127,7 @@ const ar: Dict = {
     status: "معاينة",
     greeting: "أهلاً، أنا مساعد شريف. أقدر أجاوبك عن شغله، وأبعتلك لينكات، وأوصله رسالتك، أو أحجزلك مكالمة على الكاليندر بتاعه.",
     offline: "معرفتش أوصل للسيرفر دلوقتي. تقدر تبعت لشريف إيميل على",
+    busy: "جاوبت أسئلة كتير النهارده ووصلت للحد المسموح دلوقتي. تقدر تبعت لشريف إيميل على",
     thinking: "بكتب الرد",
     placeholder: "اسأل عن مشروع، أو احجز مكالمة",
     send: "ابعت",

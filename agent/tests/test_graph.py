@@ -119,3 +119,35 @@ async def test_every_turn_is_grounded_even_if_the_model_calls_no_tool(deps):
     assert [m.name for m in tool_msgs] == ["search_knowledge"]
     assert tool_msgs[0].artifact["arg"] == "Which hackathons did he win?"
     assert tool_msgs[0].artifact["sources"]
+
+
+class Limited(Exception):
+    status_code = 429
+
+
+class LimitedLLM(ScriptedLLM):
+    def _generate(self, *a, **k):
+        raise Limited("quota")
+
+    def _stream(self, *a, **k):
+        raise Limited("quota")
+
+
+async def test_rate_limited_model_falls_back(deps):
+    deps.llm = LimitedLLM(messages=iter([]))
+    deps.fallback = ScriptedLLM(messages=iter([AIMessage("From the fallback model.")]))
+    deps.fallback_on = (Limited,)
+    graph = build_graph(deps, InMemorySaver())
+    out = await graph.ainvoke({"messages": [("user", "hi")]}, {"configurable": {"thread_id": "t3", "lang": "en"}})
+    assert out["messages"][-1].content == "From the fallback model."
+
+
+def test_all_models_limited_gives_busy_error(monkeypatch):
+    monkeypatch.setattr(main, "agent_ready", lambda: True)
+
+    async def limited():
+        raise Limited("quota")
+
+    monkeypatch.setattr(main, "get_graph", limited)
+    r = TestClient(main.app).post("/api/agent", json={"message": "hi"})
+    assert '"code": "busy"' in r.text and "quota" not in r.text

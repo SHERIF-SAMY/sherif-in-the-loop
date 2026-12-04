@@ -38,3 +38,10 @@ def test_scorer():
 def test_scorer_unifies_dashes_and_digits():
     case = {"id": "x", "include": [["IC-ESI"], ["20,000"]]}
     assert score(case, "IC‑ESI won, prize ٢٠٬٠٠٠ EGP", [], []).passed
+
+
+def test_scorer_rejects_urls_and_markdown():
+    case = {"id": "x", "kind": "fact"}
+    for bad in ["see https://github.com/x", "it is **80.9%**", "view the [RentHub card].", "[code](x)"]:
+        assert not score(case, bad, [], []).passed, bad
+    assert score(case, "80.9% accuracy, email sherif.ai.nlp@gmail.com", [], []).passed

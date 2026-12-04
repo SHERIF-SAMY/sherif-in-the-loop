@@ -31,7 +31,7 @@ RESULTS = Path(__file__).with_name("results")
 async def ask(client: httpx.AsyncClient, url: str, case: dict) -> dict:
     t0 = time.perf_counter()
     first = None
-    answer, links, sources, steps, error = "", [], [], [], None
+    answer, links, sources, steps, error, model = "", [], [], [], None, None
     body = {"message": case["q"], "lang": case["lang"]}
     async with client.stream("POST", url, json=body, headers={"Accept": "text/event-stream"}) as r:
         r.raise_for_status()
@@ -50,10 +50,11 @@ async def ask(client: httpx.AsyncClient, url: str, case: dict) -> dict:
                     steps.append(data)
                 elif event == "done":
                     sources = data.get("sources", [])
+                    model = data.get("model")
                 elif event == "error":
                     error = data["code"]
     return {
-        "answer": answer, "links": links, "sources": sources, "steps": steps, "error": error,
+        "answer": answer, "model": model, "links": links, "sources": sources, "steps": steps, "error": error,
         "first_token_s": round(first, 2) if first else None, "total_s": round(time.perf_counter() - t0, 2),
     }
 
@@ -88,7 +89,7 @@ async def main() -> int:
                 res.reasons.append(f"error: {out['error']}")
             rows.append({"case": c, "out": out, "passed": res.passed, "reasons": res.reasons, "retrieval_hit": res.retrieval_hit})
             mark = "PASS" if res.passed else "FAIL"
-            print(f"{mark} {c['id']:6} {out['total_s']}s  {'; '.join(res.reasons)}", flush=True)
+            print(f"{mark} {c['id']:6} {out['total_s']}s {out.get('model') or ''}  {'; '.join(res.reasons)}", flush=True)
             await asyncio.sleep(args.delay)
 
     n = len(rows)
@@ -102,6 +103,7 @@ async def main() -> int:
         "cases": n,
         "pass_rate": round(passed / n, 3) if n else 0,
         "by_lang": {lg: f"{sum(r['passed'] for r in rows if r['case']['lang'] == lg)}/{sum(r['case']['lang'] == lg for r in rows)}" for lg in ("en", "ar")},
+        "models": {m: sum(r["out"].get("model") == m for r in rows) for m in {r["out"].get("model") for r in rows} if m},
         "retrieval_hit_rate": round(sum(ret) / len(ret), 3) if ret else None,
         "first_token_p50_s": statistics.median(ft) if ft else None,
         "total_p50_s": statistics.median(tot) if tot else None,

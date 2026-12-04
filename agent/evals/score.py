@@ -12,6 +12,9 @@ GOLDEN = Path(__file__).with_name("golden.jsonl")
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٫٬‐‑‒–—−  ", "0123456789.,------  ")
 
 
+_FORMAT = re.compile(r"https?://|www\.|\]\(|\[[^\]]{2,40}\]|\*\*|^#+ ", re.M)
+
+
 def load_golden(path: Path = GOLDEN) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
@@ -38,6 +41,9 @@ def score(case: dict, answer: str, links: list[str], sources: list[str]) -> Resu
     for bad in case.get("exclude", []):
         if norm(bad) in a:
             reasons.append(f"contains forbidden {bad!r}")
+    # House rules for every answer: links only as cards (no URLs or link placeholders), plain text.
+    if m := _FORMAT.search(answer):
+        reasons.append(f"formatting {m.group(0)!r}")
     missing_links = set(case.get("links", [])) - set(links)
     if missing_links:
         reasons.append(f"missing links {sorted(missing_links)}")

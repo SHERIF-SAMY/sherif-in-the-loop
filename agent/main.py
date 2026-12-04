@@ -94,15 +94,18 @@ async def get_graph():
         from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
         from sherif_agent.embed import GeminiEmbedder
-        from sherif_agent.graph import Deps, build_graph, groq_llm
+        from groq import APIConnectionError, InternalServerError, RateLimitError
+
+        from sherif_agent.graph import FALLBACK_MODEL, Deps, build_graph, groq_llm
         from sherif_agent.store import PgStore, pool
 
         p = await pool()
-        _graph = build_graph(Deps(groq_llm(), PgStore(p), GeminiEmbedder()), AsyncPostgresSaver(p))
+        deps = Deps(groq_llm(), PgStore(p), GeminiEmbedder(), groq_llm(FALLBACK_MODEL), (RateLimitError, InternalServerError, APIConnectionError))
+        _graph = build_graph(deps, AsyncPostgresSaver(p))
     return _graph
 
 
-async def agent_events(graph, req: ChatRequest, thread_id: str, sources: list[str]) -> AsyncIterator[str]:
+async def agent_events(graph, req: ChatRequest, thread_id: str, sources: list[str], info: dict) -> AsyncIterator[str]:
     from langchain_core.messages import AIMessageChunk, HumanMessage, ToolMessage
 
     config = {"configurable": {"thread_id": thread_id, "lang": req.lang}, "recursion_limit": 10}
@@ -112,6 +115,9 @@ async def agent_events(graph, req: ChatRequest, thread_id: str, sources: list[st
             msg, meta = payload
             if meta.get("langgraph_node") == "agent" and isinstance(msg, AIMessageChunk) and isinstance(msg.content, str) and msg.content:
                 yield sse("token", {"t": msg.content})
+        elif mode == "updates" and "agent" in payload:
+            for m in payload["agent"]["messages"]:
+                info["model"] = (getattr(m, "response_metadata", None) or {}).get("model_name", info.get("model"))
         elif mode == "updates" and ("retrieve" in payload or "tools" in payload):
             node = payload.get("retrieve") or payload["tools"]
             for m in node["messages"]:
@@ -132,10 +138,11 @@ async def stream_reply(req: ChatRequest) -> AsyncIterator[str]:
     mode = "agent" if agent_ready() else "echo"
     yield sse("meta", {"thread_id": thread_id, "request_id": uuid.uuid4().hex, "mode": mode})
     sources: list[str] = []
+    info: dict = {}
     try:
         async with asyncio.timeout(TURN_TIMEOUT_S):
             if mode == "agent":
-                async for ev in agent_events(await get_graph(), req, thread_id, sources):
+                async for ev in agent_events(await get_graph(), req, thread_id, sources, info):
                     yield ev
             else:
                 async for ev in echo_events(req):
@@ -143,11 +150,15 @@ async def stream_reply(req: ChatRequest) -> AsyncIterator[str]:
     except TimeoutError:
         yield sse("error", {"code": "timeout", "message": "The assistant took too long to answer."})
         return
-    except Exception:  # never leak internals to the browser
+    except Exception as e:  # never leak internals to the browser
+        if getattr(e, "status_code", None) == 429:  # every model's quota is used up
+            log.warning("rate limited on all models")
+            yield sse("error", {"code": "busy", "message": "The assistant is busy right now."})
+            return
         log.exception("agent turn failed")
         yield sse("error", {"code": "internal", "message": "Something went wrong."})
         return
-    yield sse("done", {"ms": round((time.perf_counter() - started) * 1000), "sources": sources})
+    yield sse("done", {"ms": round((time.perf_counter() - started) * 1000), "sources": sources, **info})
 
 
 @app.post("/api/agent")

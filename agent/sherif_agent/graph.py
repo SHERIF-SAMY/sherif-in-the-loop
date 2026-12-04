@@ -30,6 +30,9 @@ from .prompts import LANGUAGE, SYSTEM
 from .retrieval import Embedder, Store, hybrid_search
 
 MODEL = "openai/gpt-oss-120b"
+# Used when MODEL is rate-limited. On Groq's free tier each model has its own daily token
+# quota, so the fallback roughly doubles how many questions the site can answer per day.
+FALLBACK_MODEL = "openai/gpt-oss-20b"
 HISTORY = 12  # messages sent to the model per turn; the full thread stays in the checkpoint
 RECURSION_LIMIT = 10  # agent/tool round trips per turn
 
@@ -39,18 +42,23 @@ class Deps:
     llm: BaseChatModel
     store: Store
     embedder: Embedder
+    fallback: BaseChatModel | None = None
+    # provider errors that should switch to the fallback model (rate limits, 5xx, network)
+    fallback_on: tuple[type[BaseException], ...] = (Exception,)
 
 
-def groq_llm() -> BaseChatModel:
+def groq_llm(model: str = MODEL) -> BaseChatModel:
     from langchain_groq import ChatGroq
 
     return ChatGroq(
-        model=MODEL,
+        model=model,
         temperature=0.2,
         reasoning_effort="low",
         max_tokens=800,
         request_timeout=25,
-        max_retries=2,
+        # No client retries: on a 429 the client would sleep out retry-after (minutes on a daily
+        # quota). Failures go straight to the fallback model, or to a "busy" reply.
+        max_retries=0,
         streaming=True,
     )
 
@@ -96,6 +104,8 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None = None):
     tools = build_tools(deps)
     search = tools[0]
     llm = deps.llm.bind_tools(tools)
+    if deps.fallback is not None:
+        llm = llm.with_fallbacks([deps.fallback.bind_tools(tools)], exceptions_to_handle=deps.fallback_on)
 
     async def retrieve(state: MessagesState, config: RunnableConfig):
         """Search with the visitor's own words, recorded as an ordinary search_knowledge call."""
