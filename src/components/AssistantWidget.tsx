@@ -131,7 +131,13 @@ export function AssistantWidget({ a, lang }: { a: Dict["assistant"]; lang: Local
           patchLast((m) => ({ ...m, pending: false }));
         }
         else if (ev.event === "error") {
-          if (ev.data.code === "busy") fallback = a.busy;
+          const code = ev.data.code;
+          if (code === "busy") fallback = a.busy;
+          else if (code === "rate_limited") fallback = a.limited;
+          else if (code === "thread_full") {
+            fallback = a.threadFull;
+            threadRef.current = null; // the next question opens a new conversation
+          }
           break;
         }
       }

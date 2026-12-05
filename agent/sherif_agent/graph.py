@@ -1,16 +1,19 @@
-"""The assistant's LangGraph graph (phase A1: knowledge Q&A and links).
+"""The assistant's LangGraph graph (A1: knowledge Q&A and links; A2: input guard).
 
     START -> retrieve -> agent --(tool calls)--> tools -> agent --(no tool calls)--> END
+             retrieve --(guard flagged)--> END   (fixed refusal, no model call)
 
 `retrieve` searches the knowledge base with the visitor's message before the model runs, so
 every answer is grounded (the model can't skip the search) and the common case needs one
 model call instead of two. The model can still search again with a better query.
+The input guard (guard.py) runs in the same node, in parallel with the search.
 
 A1 keeps the graph minimal on purpose. A2 adds input/output guards around it, and
 A3 adds a confirm interrupt before any tool with a side effect.
 """
 
 
+import asyncio
 import json
 import time
 import uuid
@@ -26,6 +29,7 @@ from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
 from . import links as link_registry
+from .guard import REFUSAL, Guard, blocked
 from .prompts import LANGUAGE, SYSTEM
 from .retrieval import Embedder, Store, hybrid_search
 
@@ -43,6 +47,7 @@ class Deps:
     store: Store
     embedder: Embedder
     fallback: BaseChatModel | None = None
+    guard: Guard | None = None
     # provider errors that should switch to the fallback model (rate limits, 5xx, network)
     fallback_on: tuple[type[BaseException], ...] = (Exception,)
 
@@ -108,11 +113,29 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None = None):
         llm = llm.with_fallbacks([deps.fallback.bind_tools(tools)], exceptions_to_handle=deps.fallback_on)
 
     async def retrieve(state: MessagesState, config: RunnableConfig):
-        """Search with the visitor's own words, recorded as an ordinary search_knowledge call."""
-        query = state["messages"][-1].content[:500]
-        call = {"name": search.name, "args": {"query": query}, "id": f"pre_{uuid.uuid4().hex[:12]}", "type": "tool_call"}
-        result = await search.ainvoke(call, config)
+        """Screen the visitor's message and search with it, in parallel.
+
+        The search is recorded as an ordinary search_knowledge call. If the guard flags the
+        message, the turn ends here with a fixed refusal and the search result is dropped.
+        """
+        text = state["messages"][-1].content
+        call = {"name": search.name, "args": {"query": text[:500]}, "id": f"pre_{uuid.uuid4().hex[:12]}", "type": "tool_call"}
+
+        async def screen() -> tuple[float | None, int]:
+            if deps.guard is None:
+                return None, 0
+            t0 = time.perf_counter()
+            score = await deps.guard.score(text)
+            return score, round((time.perf_counter() - t0) * 1000)
+
+        (score, ms), result = await asyncio.gather(screen(), search.ainvoke(call, config))
+        if blocked(score):
+            refusal = AIMessage(REFUSAL[_lang(config)], response_metadata={"guard": {"score": score, "ms": ms}})
+            return {"messages": [refusal]}
         return {"messages": [AIMessage("", tool_calls=[call]), result]}
+
+    def after_retrieve(state: MessagesState) -> str:
+        return "agent" if state["messages"][-1].type == "tool" else END
 
     async def agent(state: MessagesState, config: RunnableConfig):
         system = SystemMessage(SYSTEM.format(language=LANGUAGE[_lang(config)]))
@@ -124,7 +147,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None = None):
     g.add_node("agent", agent)
     g.add_node("tools", ToolNode(tools))
     g.add_edge(START, "retrieve")
-    g.add_edge("retrieve", "agent")
+    g.add_conditional_edges("retrieve", after_retrieve, {"agent": "agent", END: END})
     g.add_conditional_edges("agent", tools_condition, {"tools": "tools", END: END})
     g.add_edge("tools", "agent")
     return g.compile(checkpointer=checkpointer)

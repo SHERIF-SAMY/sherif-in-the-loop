@@ -26,23 +26,35 @@ import uuid
 from collections.abc import AsyncIterator
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
-VERSION = "0.2.0-a1"
+from sherif_agent.guard import sanitize
+
+VERSION = "0.3.0-a2"
 PUBLIC_EMAIL = "sherif.ai.nlp@gmail.com"
 TOKEN_DELAY_S = 0.02
 TURN_TIMEOUT_S = 45
+MAX_MESSAGE = 1000  # characters; real questions are far shorter
 
 log = logging.getLogger("agent")
 app = FastAPI(title="sherif-in-the-loop agent", version=VERSION, docs_url=None, redoc_url=None)
 
 
 class ChatRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=2000)
+    message: str = Field(min_length=1, max_length=MAX_MESSAGE)
     thread_id: uuid.UUID | None = None
     lang: Literal["en", "ar"] = "en"
+
+    @field_validator("message")
+    @classmethod
+    def _clean(cls, v: str) -> str:
+        """Drop invisible characters that could hide instructions; reject what's left if empty."""
+        v = sanitize(v)
+        if not v:
+            raise ValueError("empty message")
+        return v
 
 
 def sse(event: str, data: dict) -> str:
@@ -97,49 +109,109 @@ async def get_graph():
         from groq import APIConnectionError, InternalServerError, RateLimitError
 
         from sherif_agent.graph import FALLBACK_MODEL, Deps, build_graph, groq_llm
+        from sherif_agent.guard import PromptGuard
         from sherif_agent.store import PgStore, pool
 
         p = await pool()
-        deps = Deps(groq_llm(), PgStore(p), GeminiEmbedder(), groq_llm(FALLBACK_MODEL), (RateLimitError, InternalServerError, APIConnectionError))
+        deps = Deps(
+            llm=groq_llm(),
+            store=PgStore(p),
+            embedder=GeminiEmbedder(),
+            fallback=groq_llm(FALLBACK_MODEL),
+            fallback_on=(RateLimitError, InternalServerError, APIConnectionError),
+            guard=PromptGuard(),
+        )
         _graph = build_graph(deps, AsyncPostgresSaver(p))
     return _graph
 
 
-async def agent_events(graph, req: ChatRequest, thread_id: str, sources: list[str], info: dict) -> AsyncIterator[str]:
-    from langchain_core.messages import AIMessageChunk, HumanMessage, ToolMessage
+_limiter = None
 
-    from sherif_agent.clean import StreamCleaner
+
+async def get_limiter():
+    global _limiter
+    if _limiter is None:
+        from sherif_agent.limits import PgLimiter
+        from sherif_agent.store import pool
+
+        _limiter = PgLimiter(await pool())
+    return _limiter
+
+
+LOCAL_IPS = {"127.0.0.1", "::1"}  # local dev and evals; on Vercel the client is never loopback
+
+
+class NoLimits:
+    async def check(self, ip: str, thread_id: str) -> None:
+        return None
+
+    async def add_tokens(self, ip: str, tokens: int) -> None:
+        return None
+
+
+LIMIT_MESSAGES = {
+    "rate_limited": "Too many questions from this connection. Please try again later.",
+    "thread_full": "This conversation is long enough. Please start a new one.",
+}
+
+
+async def agent_events(graph, req: ChatRequest, thread_id: str, sources: list[str], info: dict) -> AsyncIterator[str]:
+    from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage, ToolMessage
+
+    from sherif_agent.clean import StreamCleaner, ungrounded_numbers
 
     cleaner = StreamCleaner()
+    said: list[str] = []  # what the visitor saw
+    evidence: list[str] = [req.message]  # what the answer may draw numbers from
 
-    config = {"configurable": {"thread_id": thread_id, "lang": req.lang}, "recursion_limit": 10}
+    from sherif_agent import tracing
+
+    config = {
+        "configurable": {"thread_id": thread_id, "lang": req.lang},
+        "recursion_limit": 10,
+        "callbacks": tracing.callbacks(),
+        "metadata": tracing.metadata(thread_id, req.lang),
+    }
     stream = graph.astream({"messages": [HumanMessage(req.message)]}, config, stream_mode=["messages", "updates"])
     async for mode, payload in stream:
         if mode == "messages":
             msg, meta = payload
             if meta.get("langgraph_node") == "agent" and isinstance(msg, AIMessageChunk) and isinstance(msg.content, str) and msg.content:
                 if text := cleaner.feed(msg.content):
+                    said.append(text)
                     yield sse("token", {"t": text})
         elif mode == "updates" and "agent" in payload:
             for m in payload["agent"]["messages"]:
                 info["model"] = (getattr(m, "response_metadata", None) or {}).get("model_name", info.get("model"))
+                info["tokens"] = info.get("tokens", 0) + ((getattr(m, "usage_metadata", None) or {}).get("total_tokens") or 0)
         elif mode == "updates" and ("retrieve" in payload or "tools" in payload):
             node = payload.get("retrieve") or payload["tools"]
             for m in node["messages"]:
+                if isinstance(m, AIMessage) and "guard" in m.response_metadata:  # flagged: fixed refusal
+                    g = m.response_metadata["guard"]
+                    info["guard"] = "blocked"
+                    yield sse("step", {"tool": "guard", "arg": f"blocked ({g['score']:.2f})", "ms": g["ms"]})
+                    yield sse("token", {"t": m.content})
+                    continue
                 if not isinstance(m, ToolMessage):
                     continue
+                evidence.append(str(m.content))
                 art = m.artifact or {}
                 yield sse("step", {"tool": m.name, "arg": art.get("arg", ""), "ms": art.get("ms", 0)})
                 if art.get("links"):
                     yield sse("links", {"items": art["links"]})
                 sources.extend(s for s in art.get("sources", []) if s not in sources)
     if text := cleaner.flush():
+        said.append(text)
         yield sse("token", {"t": text})
+    if info.get("guard") != "blocked" and (bad := ungrounded_numbers("".join(said), "\n".join(evidence))):
+        info["ungrounded"] = bad
+        log.warning("answer has numbers not in the search results: %s", bad)
 
 
 # --- HTTP ---------------------------------------------------------------------------
 
-async def stream_reply(req: ChatRequest) -> AsyncIterator[str]:
+async def stream_reply(req: ChatRequest, ip: str = "unknown") -> AsyncIterator[str]:
     started = time.perf_counter()
     thread_id = str(req.thread_id or uuid.uuid4())
     mode = "agent" if agent_ready() else "echo"
@@ -149,8 +221,15 @@ async def stream_reply(req: ChatRequest) -> AsyncIterator[str]:
     try:
         async with asyncio.timeout(TURN_TIMEOUT_S):
             if mode == "agent":
-                async for ev in agent_events(await get_graph(), req, thread_id, sources, info):
-                    yield ev
+                limiter = await get_limiter() if ip not in LOCAL_IPS else NoLimits()
+                if verdict := await limiter.check(ip, thread_id):
+                    yield sse("error", {"code": verdict, "message": LIMIT_MESSAGES[verdict]})
+                    return
+                try:
+                    async for ev in agent_events(await get_graph(), req, thread_id, sources, info):
+                        yield ev
+                finally:
+                    await limiter.add_tokens(ip, info.get("tokens", 0))
             else:
                 async for ev in echo_events(req):
                     yield ev
@@ -166,12 +245,18 @@ async def stream_reply(req: ChatRequest) -> AsyncIterator[str]:
         yield sse("error", {"code": "internal", "message": "Something went wrong."})
         return
     yield sse("done", {"ms": round((time.perf_counter() - started) * 1000), "sources": sources, **info})
+    if mode == "agent":
+        from sherif_agent import tracing
+
+        await tracing.flush()
 
 
 @app.post("/api/agent")
-async def chat(req: ChatRequest) -> StreamingResponse:
+async def chat(req: ChatRequest, request: Request) -> StreamingResponse:
+    from sherif_agent.limits import client_ip
+
     return StreamingResponse(
-        stream_reply(req),
+        stream_reply(req, client_ip(request.headers, request.client.host if request.client else "")),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
     )
