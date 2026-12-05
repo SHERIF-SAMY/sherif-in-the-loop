@@ -1,0 +1,238 @@
+{
+  "source": "src/content",
+  "links": {
+    "email": {
+      "label": {
+        "en": "Email",
+        "ar": "الإيميل"
+      },
+      "url": "mailto:sherif.ai.nlp@gmail.com"
+    },
+    "linkedin": {
+      "label": {
+        "en": "LinkedIn",
+        "ar": "LinkedIn"
+      },
+      "url": "https://www.linkedin.com/in/sherifsamyabdel-karem/"
+    },
+    "github": {
+      "label": {
+        "en": "GitHub",
+        "ar": "GitHub"
+      },
+      "url": "https://github.com/SHERIF-SAMY"
+    },
+    "huggingface": {
+      "label": {
+        "en": "Hugging Face",
+        "ar": "Hugging Face"
+      },
+      "url": "https://huggingface.co/sherif-911"
+    },
+    "cv": {
+      "label": {
+        "en": "CV (PDF)",
+        "ar": "الـ CV (PDF)"
+      },
+      "url": "https://sherif-in-the-loop.vercel.app/Sherif_Samy_AI_Engineer_CV.pdf"
+    },
+    "site": {
+      "label": {
+        "en": "Portfolio",
+        "ar": "البورتفوليو"
+      },
+      "url": "https://sherif-in-the-loop.vercel.app"
+    },
+    "renthub": {
+      "label": {
+        "en": "RentHub AI on GitHub",
+        "ar": "RentHub AI على GitHub"
+      },
+      "url": "https://github.com/SHERIF-SAMY/Graduation_Project_FCI"
+    },
+    "fine-tuning": {
+      "label": {
+        "en": "LLM Fine-Tuning Pipeline on GitHub",
+        "ar": "Pipeline لعمل Fine-Tuning على GitHub"
+      },
+      "url": "https://github.com/SHERIF-SAMY/LLM-Finetuning"
+    },
+    "nl-to-sql": {
+      "label": {
+        "en": "Natural Language to SQL on GitHub",
+        "ar": "من الكلام لـ SQL على GitHub"
+      },
+      "url": "https://github.com/SHERIF-SAMY/Graduation_Project_GEN_AI_DEPI"
+    },
+    "procurement-agents": {
+      "label": {
+        "en": "Procurement Multi-Agent System on GitHub",
+        "ar": "نظام Multi-Agent للمشتريات على GitHub"
+      },
+      "url": "https://github.com/SHERIF-SAMY/agentic-procurement-system"
+    },
+    "booking-agent": {
+      "label": {
+        "en": "AI Booking & Automation Agent on GitHub",
+        "ar": "Agent للحجز والأتمتة على GitHub"
+      },
+      "url": "https://github.com/SHERIF-SAMY/AI-PersonalAssistant-N8N"
+    }
+  },
+  "docs": [
+    {
+      "id": "profile.en",
+      "lang": "en",
+      "title": "Sherif Samy",
+      "text": "Sherif Samy, AI engineer.\nI build AI systems that leave the notebook: a vision-language engine that scores young footballers on training drills from a phone video, Arabic and English assistants that book and answer, and the APIs that keep them fast and cheap to run.\nAI engineer building LLM, RAG, agent and vision-language systems in Arabic and English. Co-founder of Scoutriq.\nI'm looking for an AI engineer role in Cairo or remote. The fastest way to reach me is email.",
+      "url": "https://sherif-in-the-loop.vercel.app/en"
+    },
+    {
+      "id": "contact.en",
+      "lang": "en",
+      "title": "Let's talk",
+      "text": "I'm looking for an AI engineer role in Cairo or remote. The fastest way to reach me is email.\nEmail: sherif.ai.nlp@gmail.com\nLinkedIn: https://www.linkedin.com/in/sherifsamyabdel-karem/\nGitHub: https://github.com/SHERIF-SAMY\nHugging Face: https://huggingface.co/sherif-911\nCV (PDF): https://sherif-in-the-loop.vercel.app/Sherif_Samy_AI_Engineer_CV.pdf",
+      "url": "https://sherif-in-the-loop.vercel.app/en#contact"
+    },
+    {
+      "id": "scoutriq.en",
+      "lang": "en",
+      "title": "Scoutriq: Co-founder & AI engineer, Sep 2025 to now",
+      "text": "Scoutriq scores young football players on individual training drills (sprints, agility, dribbling, shooting, jumps and 1v1 duels) from a video recorded on a phone, then writes feedback for the player and the coach.\nWhat I built:\n- The judge and coach agent: Gemini judges the technique from video frames and calls the measurements through function calling, then writes the feedback. In the first engine (v2, Sep 2026) I also wrote the 16 measurement tools myself (speed, distance, angles, ball physics, duel events) for 9 drills.\n- The production API around it: async jobs with a lease-based queue, workers in three priority lanes, bearer auth, idempotency keys, signed video links, and checks that reject a bad video before it reaches the GPU.\n- Reliability and cost: timeouts and retries on every model call, pinned model weights, an 11-video regression set, per-call token and cost tracking, and a nightly batch instead of a GPU running all month.\n- Every version deployed on RunPod with Docker and CUDA.\nThe production perception core and its sensor layer (pose, detection and the measurements the judge uses today) are built by my teammate Abdelrhman. I integrate them and build everything listed above.\nPipeline: Phone video (uploaded by the academy) -> Preflight checks (size, duration, fps, Built by me) -> Perception + sensors (pose, detection, measurements, Built by a teammate) -> Gemini judge + coach (LangGraph agent, Built by me) -> Report (player and coach, Built by me)",
+      "url": "https://sherif-in-the-loop.vercel.app/en#work"
+    },
+    {
+      "id": "scoutriq-results.en",
+      "lang": "en",
+      "title": "Scoutriq: Measured fixes to the judge and coach",
+      "text": "- Answers that change between runs: Before 5/22, After 2/24\n- Coach feedback with the right gendered wording: Before 10/22, After 22/22\n- Camera problems blamed on the player: Before 3/6, After 0/6\n- 601 → 23 ms: event-loop block per /analyze request\n- $0.0025: LLM cost per analysis (2 Gemini calls)\n- 11/11: regression videos reproduced exactly\n- ~42 GPU-h: for 2,000 videos a month with a nightly batch",
+      "url": "https://sherif-in-the-loop.vercel.app/en#work"
+    },
+    {
+      "id": "project-renthub.en",
+      "lang": "en",
+      "title": "RentHub AI (Graduation project)",
+      "text": "Problem: Renting on a marketplace meant filters, forms and back-and-forth with support.\nWhat I built: An Arabic/English assistant that searches, books and cancels rentals in conversation, wired into the .NET backend with JWT auth and parameterized SQL.\nResult: Made the pipeline fully async: 10 concurrent users served in 2.8s instead of 18.3s (6.6x).\nLoad test with simulated LLM latency and a live database. Intent detection reached 80.9% accuracy on 110 test queries.\nStack: FastAPI, asyncio, LangChain, Groq, SQL Server, .NET\nCode: https://github.com/SHERIF-SAMY/Graduation_Project_FCI",
+      "url": "https://github.com/SHERIF-SAMY/Graduation_Project_FCI"
+    },
+    {
+      "id": "project-fine-tuning.en",
+      "lang": "en",
+      "title": "LLM Fine-Tuning Pipeline (Learning project)",
+      "text": "Problem: Understand the full path from raw data to a served fine-tuned model.\nWhat I built: Distilled an instruction dataset, fine-tuned Qwen2.5 with LoRA in LLaMA Factory, tracked runs in W&B, served it with vLLM and load-tested it with Locust.\nStack: Qwen2.5, LoRA, LLaMA Factory, W&B, vLLM, Locust\nCode: https://github.com/SHERIF-SAMY/LLM-Finetuning",
+      "url": "https://github.com/SHERIF-SAMY/LLM-Finetuning"
+    },
+    {
+      "id": "project-nl-to-sql.en",
+      "lang": "en",
+      "title": "Natural Language to SQL (DEPI graduation project)",
+      "text": "Problem: Business users can't write SQL, in Arabic or English.\nWhat I built: An API that turns Arabic and English questions into safe SQL, keeps conversation memory, explains results in plain language and can answer with speech.\nStack: FastAPI, LangChain, Ollama, LLaMA 3, SQLAlchemy, Docker\nCode: https://github.com/SHERIF-SAMY/Graduation_Project_GEN_AI_DEPI",
+      "url": "https://github.com/SHERIF-SAMY/Graduation_Project_GEN_AI_DEPI"
+    },
+    {
+      "id": "project-procurement-agents.en",
+      "lang": "en",
+      "title": "Procurement Multi-Agent System (Learning project)",
+      "text": "Problem: Comparing products across stores by hand takes hours.\nWhat I built: CrewAI agents that write search queries, search the web, scrape product pages and produce an HTML procurement report, with Pydantic-validated outputs.\nStack: CrewAI, Groq, Tavily, ScrapeGraph, Pydantic, AgentOps\nCode: https://github.com/SHERIF-SAMY/agentic-procurement-system",
+      "url": "https://github.com/SHERIF-SAMY/agentic-procurement-system"
+    },
+    {
+      "id": "project-booking-agent.en",
+      "lang": "en",
+      "title": "AI Booking & Automation Agent (Automation project)",
+      "text": "Problem: A small business answered booking questions by hand on Telegram.\nWhat I built: A Telegram assistant that answers from a RAG knowledge base and books through Google Calendar, Sheets and Gmail.\nStack: n8n, RAG, Supabase Vector, HF Embeddings, Telegram\nCode: https://github.com/SHERIF-SAMY/AI-PersonalAssistant-N8N",
+      "url": "https://github.com/SHERIF-SAMY/AI-PersonalAssistant-N8N"
+    },
+    {
+      "id": "awards.en",
+      "lang": "en",
+      "title": "Record",
+      "text": "Hackathons and startup competitions, most recent first.\n- 2026, Meta x Career 180, Techne Summit Alexandria: 2nd (1,000+ startups), with Scoutriq\n- 2025, Cairo AI Hackathon: Funded, with ScoutAI, EGP 100,000\n- 2025, IC-ESI, AASTMT: 1st (175 teams), with Arabic plate OCR\n- 2025, AI Vibes Hackathon, ITI Tanta: 1st (120+ teams), with ScoutAI\n- 2025, AI Proto Hackathon, Creativa Tanta: 1st, with ScoutAI\n- 2025, E-GNITE, Nile University: 2nd (70+ teams), with ScoutAI, EGP 20,000",
+      "url": "https://sherif-in-the-loop.vercel.app/en#record"
+    },
+    {
+      "id": "path.en",
+      "lang": "en",
+      "title": "Path",
+      "text": "- Jul 2024 – Nov 2026: AI & Cloud Representative, Huawei Cloud Northern Africa. Ran workshops, hackathons and technical sessions for developer communities.\n- Jun – Dec 2025: Generative AI trainee, Digital Egypt Pioneers (DEPI). LLMs, prompt engineering, RAG, computer vision and GANs, ending with the NL-to-SQL project.\n- Aug – Sep 2025: Generative AI trainee, ITI x NVIDIA Deep Learning Institute. Hands-on NVIDIA DLI labs on RAG and LLM workflows.\n- Sep 2025 – now: Co-founder & AI engineer, Scoutriq. Building the AI engine and production API that score youth players on training drills from a phone video.\n- Jul 2026: B.Sc. Computer & Information Science, Kafr El Sheikh University. Graduated with RentHub AI as the graduation project.",
+      "url": "https://sherif-in-the-loop.vercel.app/en#path"
+    },
+    {
+      "id": "profile.ar",
+      "lang": "ar",
+      "title": "شريف سامي",
+      "text": "شريف سامي, AI engineer.\nببني أنظمة AI بتطلع من الـ notebook وتشتغل بجد: engine بيقيّم لاعيبة الكورة الصغيرين في التمارين من فيديو موبايل، ومساعدين بيحجزوا ويجاوبوا بالعربي والإنجليزي، والـ APIs اللي بتخليهم سريعين ورخاص في التشغيل.\nAI engineer ببني أنظمة LLM و RAG و agents و vision-language بالعربي والإنجليزي. Co-founder في Scoutriq.\nبدور على وظيفة AI engineer في القاهرة أو remote. أسرع طريقة توصلّي بيها هي الإيميل.",
+      "url": "https://sherif-in-the-loop.vercel.app/ar"
+    },
+    {
+      "id": "contact.ar",
+      "lang": "ar",
+      "title": "يلا نتكلم",
+      "text": "بدور على وظيفة AI engineer في القاهرة أو remote. أسرع طريقة توصلّي بيها هي الإيميل.\nEmail: sherif.ai.nlp@gmail.com\nLinkedIn: https://www.linkedin.com/in/sherifsamyabdel-karem/\nGitHub: https://github.com/SHERIF-SAMY\nHugging Face: https://huggingface.co/sherif-911\nCV (PDF): https://sherif-in-the-loop.vercel.app/Sherif_Samy_AI_Engineer_CV.pdf",
+      "url": "https://sherif-in-the-loop.vercel.app/ar#contact"
+    },
+    {
+      "id": "scoutriq.ar",
+      "lang": "ar",
+      "title": "Scoutriq: Co-founder و AI engineer، من سبتمبر 2025",
+      "text": "Scoutriq بيقيّم لاعيبة الكورة الصغيرين في تمارين فردية (سرعة، رشاقة، مراوغة، تسديد، نط، وواحد ضد واحد) من فيديو متصور بالموبايل، وبعدها بيكتب feedback للاعب وللمدرب.\nعملت إيه:\n- الـ judge والـ coach agent: Gemini بيحكم على الأداء من فريمات الفيديو وبينادي القياسات عن طريق function calling، وبعدين بيكتب الـ feedback. وفي أول engine (v2، سبتمبر 2026) كتبت بنفسي 16 أداة قياس (سرعة، مسافة، زوايا، حركة الكورة، أحداث الـ duel) لـ 9 تمارين.\n- الـ production API حواليه: async jobs بـ queue معمول بـ leases، و workers في 3 مستويات أولوية، و bearer auth، و idempotency keys، ولينكات فيديو موقعة، وفحص بيرفض الفيديو الغلط قبل ما يوصل للـ GPU.\n- الاعتمادية والتكلفة: timeouts و retries على كل model call، وأوزان موديلات متثبتة، و regression set من 11 فيديو، وتتبع tokens وتكلفة كل call، و nightly batch بدل GPU شغال طول الشهر.\n- نزلت كل version على RunPod بـ Docker و CUDA.\nالـ perception core في الـ production وطبقة الـ sensors بتاعته (الـ pose والـ detection والقياسات اللي الـ judge بيستخدمها دلوقتي) عملهم زميلي عبدالرحمن. أنا بوصلهم وبعمل كل اللي فوق.\nالـ pipeline: فيديو موبايل (الأكاديمية بترفعه) -> فحص الفيديو (الحجم، المدة، الـ fps, عملته أنا) -> Perception + sensors (pose و detection والقياسات, عمله زميلي) -> Gemini judge + coach (LangGraph agent, عملته أنا) -> التقرير (للاعب وللمدرب, عملته أنا)",
+      "url": "https://sherif-in-the-loop.vercel.app/ar#work"
+    },
+    {
+      "id": "scoutriq-results.ar",
+      "lang": "ar",
+      "title": "Scoutriq: تحسينات اتقاست في الـ judge والـ coach",
+      "text": "- إجابات بتتغير من run للتاني: قبل 5/22, بعد 2/24\n- feedback المدرب بصيغة المذكر/المؤنث الصح: قبل 10/22, بعد 22/22\n- مشاكل كاميرا اتحسبت غلط على اللاعب: قبل 3/6, بعد 0/6\n- 601 → 23 ms: وقف الـ event loop في كل request لـ /analyze\n- $0.0025: تكلفة الـ LLM لكل تحليل (2 Gemini calls)\n- 11/11: فيديوهات regression بتطلع نفس النتيجة بالظبط\n- ~42 GPU-h: لـ 2,000 فيديو في الشهر بالـ nightly batch",
+      "url": "https://sherif-in-the-loop.vercel.app/ar#work"
+    },
+    {
+      "id": "project-renthub.ar",
+      "lang": "ar",
+      "title": "RentHub AI (مشروع التخرج)",
+      "text": "المشكلة: الإيجار على المنصة كان معناه فلاتر وفورمز ورسايل كتير مع الدعم.\nعملت إيه: مساعد عربي/إنجليزي بيدور ويحجز ويلغي الإيجار بالكلام، متوصل بالـ .NET backend بـ JWT و SQL آمن.\nالنتيجة: خليت الـ pipeline كله async: 10 مستخدمين في نفس الوقت اتخدموا في 2.8 ثانية بدل 18.3 (أسرع 6.6 مرة).\nLoad test بـ LLM latency متمثلة وداتابيز حقيقية. الـ intent detection وصل 80.9% accuracy على 110 سؤال اختبار.\nStack: FastAPI, asyncio, LangChain, Groq, SQL Server, .NET\nالكود: https://github.com/SHERIF-SAMY/Graduation_Project_FCI",
+      "url": "https://github.com/SHERIF-SAMY/Graduation_Project_FCI"
+    },
+    {
+      "id": "project-fine-tuning.ar",
+      "lang": "ar",
+      "title": "Pipeline لعمل Fine-Tuning (مشروع تعلم)",
+      "text": "المشكلة: أفهم الطريق كله من الداتا لحد موديل متدرب وشغال كـ service.\nعملت إيه: عملت instruction dataset بالـ distillation، ودربت Qwen2.5 بـ LoRA في LLaMA Factory، وتابعت التجارب في W&B، وشغلته بـ vLLM وعملت load test بـ Locust.\nStack: Qwen2.5, LoRA, LLaMA Factory, W&B, vLLM, Locust\nالكود: https://github.com/SHERIF-SAMY/LLM-Finetuning",
+      "url": "https://github.com/SHERIF-SAMY/LLM-Finetuning"
+    },
+    {
+      "id": "project-nl-to-sql.ar",
+      "lang": "ar",
+      "title": "من الكلام لـ SQL (مشروع تخرج DEPI)",
+      "text": "المشكلة: اليوزر العادي مش بيعرف يكتب SQL، لا بالعربي ولا بالإنجليزي.\nعملت إيه: API بيحول الأسئلة العربي والإنجليزي لـ SQL آمن، فاكر المحادثة، بيشرح النتيجة بكلام بسيط، وممكن يرد بالصوت.\nStack: FastAPI, LangChain, Ollama, LLaMA 3, SQLAlchemy, Docker\nالكود: https://github.com/SHERIF-SAMY/Graduation_Project_GEN_AI_DEPI",
+      "url": "https://github.com/SHERIF-SAMY/Graduation_Project_GEN_AI_DEPI"
+    },
+    {
+      "id": "project-procurement-agents.ar",
+      "lang": "ar",
+      "title": "نظام Multi-Agent للمشتريات (مشروع تعلم)",
+      "text": "المشكلة: مقارنة المنتجات بين المواقع بإيدك بتاخد ساعات.\nعملت إيه: Agents بـ CrewAI بتكتب search queries، وتدور على النت، وتسحب بيانات المنتجات، وتطلع تقرير HTML، والـ outputs متأكد منها بـ Pydantic.\nStack: CrewAI, Groq, Tavily, ScrapeGraph, Pydantic, AgentOps\nالكود: https://github.com/SHERIF-SAMY/agentic-procurement-system",
+      "url": "https://github.com/SHERIF-SAMY/agentic-procurement-system"
+    },
+    {
+      "id": "project-booking-agent.ar",
+      "lang": "ar",
+      "title": "Agent للحجز والأتمتة (مشروع أتمتة)",
+      "text": "المشكلة: بيزنس صغير كان بيرد على أسئلة الحجز بإيده على Telegram.\nعملت إيه: مساعد على Telegram بيرد من knowledge base بالـ RAG وبيحجز عن طريق Google Calendar و Sheets و Gmail.\nStack: n8n, RAG, Supabase Vector, HF Embeddings, Telegram\nالكود: https://github.com/SHERIF-SAMY/AI-PersonalAssistant-N8N",
+      "url": "https://github.com/SHERIF-SAMY/AI-PersonalAssistant-N8N"
+    },
+    {
+      "id": "awards.ar",
+      "lang": "ar",
+      "title": "الإنجازات",
+      "text": "هاكاثونات ومسابقات ستارت أب، الأحدث الأول.\n- 2026, Meta x Career 180, Techne Summit Alexandria: التاني (+1,000 ستارت أب), بمشروع Scoutriq\n- 2025, Cairo AI Hackathon: تمويل, بمشروع ScoutAI, 100,000 جنيه\n- 2025, IC-ESI, AASTMT: الأول (175 فريق), بمشروع Arabic plate OCR\n- 2025, AI Vibes Hackathon, ITI Tanta: الأول (+120 فريق), بمشروع ScoutAI\n- 2025, AI Proto Hackathon, Creativa Tanta: الأول, بمشروع ScoutAI\n- 2025, E-GNITE, Nile University: التاني (+70 فريق), بمشروع ScoutAI, 20,000 جنيه",
+      "url": "https://sherif-in-the-loop.vercel.app/ar#record"
+    },
+    {
+      "id": "path.ar",
+      "lang": "ar",
+      "title": "المسار",
+      "text": "- يوليو 2024 – نوفمبر 2026: AI & Cloud Representative, Huawei Cloud شمال أفريقيا. نظمت ورش وهاكاثونات وجلسات تقنية لمجتمعات المطورين.\n- يونيو – ديسمبر 2025: متدرب Generative AI, رواد مصر الرقمية (DEPI). LLMs و prompt engineering و RAG و computer vision و GANs، وآخرها مشروع NL-to-SQL.\n- أغسطس – سبتمبر 2025: متدرب Generative AI, ITI x NVIDIA Deep Learning Institute. لابات NVIDIA DLI عملية على RAG و LLM workflows.\n- سبتمبر 2025 – دلوقتي: Co-founder و AI engineer, Scoutriq. ببني الـ AI engine والـ production API اللي بيقيموا اللاعيبة الصغيرين في التمارين من فيديو موبايل.\n- يوليو 2026: بكالوريوس حاسبات ومعلومات, جامعة كفر الشيخ. اتخرجت ومشروع التخرج كان RentHub AI.",
+      "url": "https://sherif-in-the-loop.vercel.app/ar#path"
+    }
+  ]
+}

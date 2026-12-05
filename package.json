@@ -8,8 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "dev:agent": "cd agent && .venv/Scripts/python -m uvicorn main:app --port 8000 --reload",
-    "test:agent": "cd agent && .venv/Scripts/python -m pytest -q"
+    "dev:agent": "cd agent && .venv/Scripts/python dev.py",
+    "test:agent": "cd agent && .venv/Scripts/python -m pytest -q",
+    "knowledge": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/export-knowledge.mts",
+    "index:agent": "cd agent && .venv/Scripts/python ingest.py"
   },
   "dependencies": {
     "next": "16.5.0",

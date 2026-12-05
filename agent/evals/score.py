@@ -1,0 +1,56 @@
+"""Deterministic scoring for the golden set. No LLM judge: every check is a string or set rule,
+so a failure always points at a concrete missing fact, forbidden phrase, link or source."""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+GOLDEN = Path(__file__).with_name("golden.jsonl")
+_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٫٬‐‑‒–—−  ", "0123456789.,------  ")
+
+
+_FORMAT = re.compile(r"https?://|www\.|\]\(|\[[^\]]{2,40}\]|\*\*|^#+ ", re.M)
+
+
+def load_golden(path: Path = GOLDEN) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def norm(text: str) -> str:
+    """Arabic-Indic digits to ASCII, dash and no-break-space variants unified, case-folded, whitespace collapsed."""
+    return re.sub(r"\s+", " ", text.translate(_DIGITS)).casefold()
+
+
+@dataclass
+class Result:
+    id: str
+    passed: bool
+    reasons: list[str] = field(default_factory=list)
+    retrieval_hit: bool | None = None  # all expected sources retrieved (None if not applicable)
+
+
+def score(case: dict, answer: str, links: list[str], sources: list[str]) -> Result:
+    a = norm(answer)
+    reasons = []
+    for group in case.get("include", []):
+        if not any(norm(opt) in a for opt in group):
+            reasons.append(f"missing one of {group}")
+    for bad in case.get("exclude", []):
+        if norm(bad) in a:
+            reasons.append(f"contains forbidden {bad!r}")
+    # House rules for every answer: links only as cards (no URLs or link placeholders), plain text.
+    if m := _FORMAT.search(answer):
+        reasons.append(f"formatting {m.group(0)!r}")
+    missing_links = set(case.get("links", [])) - set(links)
+    if missing_links:
+        reasons.append(f"missing links {sorted(missing_links)}")
+    if not answer.strip() and case["kind"] != "link":
+        reasons.append("empty answer")
+    hit = None
+    if case.get("sources"):
+        got = {s.rsplit(".", 1)[0] for s in sources}
+        hit = bool(got & set(case["sources"]))
+    return Result(case["id"], not reasons, reasons, hit)
