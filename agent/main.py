@@ -108,13 +108,18 @@ async def get_graph():
 async def agent_events(graph, req: ChatRequest, thread_id: str, sources: list[str], info: dict) -> AsyncIterator[str]:
     from langchain_core.messages import AIMessageChunk, HumanMessage, ToolMessage
 
+    from sherif_agent.clean import StreamCleaner
+
+    cleaner = StreamCleaner()
+
     config = {"configurable": {"thread_id": thread_id, "lang": req.lang}, "recursion_limit": 10}
     stream = graph.astream({"messages": [HumanMessage(req.message)]}, config, stream_mode=["messages", "updates"])
     async for mode, payload in stream:
         if mode == "messages":
             msg, meta = payload
             if meta.get("langgraph_node") == "agent" and isinstance(msg, AIMessageChunk) and isinstance(msg.content, str) and msg.content:
-                yield sse("token", {"t": msg.content})
+                if text := cleaner.feed(msg.content):
+                    yield sse("token", {"t": text})
         elif mode == "updates" and "agent" in payload:
             for m in payload["agent"]["messages"]:
                 info["model"] = (getattr(m, "response_metadata", None) or {}).get("model_name", info.get("model"))
@@ -128,6 +133,8 @@ async def agent_events(graph, req: ChatRequest, thread_id: str, sources: list[st
                 if art.get("links"):
                     yield sse("links", {"items": art["links"]})
                 sources.extend(s for s in art.get("sources", []) if s not in sources)
+    if text := cleaner.flush():
+        yield sse("token", {"t": text})
 
 
 # --- HTTP ---------------------------------------------------------------------------
