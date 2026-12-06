@@ -22,7 +22,7 @@ PUBLIC_EMAIL = "sherif.ai.nlp@gmail.com"
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # 10+ digits with optional single spaces or dashes: phone numbers, not years or prices
 # ("2025, 2026" and "20,000 EGP" have commas and fewer digits).
-_PHONE = re.compile(r"(?<![\w.,])\+?\d(?:[ -]?\d){9,}(?![\w.,])")
+_PHONE = re.compile(r"(?<![\w.,])\+?\d(?:[ -]?\d){9,}(?![\w,]|[.]\d)")  # a period ending the sentence is fine
 _DIGIT_TAIL = re.compile(r"\+?\d[\d -]*$")
 _NUMBER = re.compile(r"\d+(?:[.,٫٬]\d+)*")
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")

@@ -46,3 +46,9 @@ def test_ungrounded_numbers():
     evidence = "Intent accuracy 80.9% on 110 queries. Prize: 20,000 EGP. 2nd of 175 teams."
     assert ungrounded_numbers("It reached 80.9% on 110 queries and won ٢٠٬٠٠٠ EGP.", evidence) == []
     assert ungrounded_numbers("It reached 92% accuracy, 2nd place.", evidence) == ["92"]
+
+
+def test_phone_number_at_end_of_sentence_is_stripped():
+    assert "0000" not in stream("Call me on +20 100 000 0000. Thanks", 3)
+    assert "0000" not in clean("رقمي 01000000000.")
+    assert clean("It took 2.8s, then 1234567890.5 units") == "It took 2.8s, then 1234567890.5 units"
