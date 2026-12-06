@@ -19,8 +19,14 @@ log = logging.getLogger("agent.tracing")
 _client = None
 
 
+def _setting(name: str) -> str:
+    """An env value without surrounding quotes or spaces: a value pasted from a .env file
+    into a dashboard keeps its quotes ('"https://..."'), which breaks the URL."""
+    return os.environ.get(name, "").strip().strip("\"'").strip()
+
+
 def enabled() -> bool:
-    return bool(os.environ.get("LANGFUSE_PUBLIC_KEY") and os.environ.get("LANGFUSE_SECRET_KEY"))
+    return bool(_setting("LANGFUSE_PUBLIC_KEY") and _setting("LANGFUSE_SECRET_KEY"))
 
 
 def mask_text(text: str) -> str:
@@ -49,8 +55,14 @@ def callbacks() -> list:
         from langfuse.langchain import CallbackHandler
 
         if _client is None:
-            _client = Langfuse(mask=mask, environment=os.environ.get("VERCEL_ENV", "local"))
-        return [CallbackHandler()]
+            _client = Langfuse(
+                public_key=_setting("LANGFUSE_PUBLIC_KEY"),
+                secret_key=_setting("LANGFUSE_SECRET_KEY"),
+                base_url=_setting("LANGFUSE_BASE_URL") or None,  # None: the EU default, cloud.langfuse.com
+                mask=mask,
+                environment=os.environ.get("VERCEL_ENV", "local"),
+            )
+        return [CallbackHandler(public_key=_setting("LANGFUSE_PUBLIC_KEY"))]
     except Exception:  # tracing must never break an answer
         log.warning("langfuse unavailable", exc_info=True)
         return []

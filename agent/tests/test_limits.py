@@ -79,3 +79,10 @@ async def test_production_graph_wiring_builds(monkeypatch):
 def test_client_ip_falls_back_to_socket_peer():
     assert client_ip({}, "127.0.0.1") == "127.0.0.1"
     assert client_ip({"x-forwarded-for": "1.2.3.4"}, "10.0.0.1") == "1.2.3.4"
+
+
+def test_tracing_settings_ignore_pasted_quotes(monkeypatch):
+    from sherif_agent import tracing
+
+    monkeypatch.setenv("LANGFUSE_BASE_URL", ' "https://cloud.langfuse.com" ')
+    assert tracing._setting("LANGFUSE_BASE_URL") == "https://cloud.langfuse.com"
