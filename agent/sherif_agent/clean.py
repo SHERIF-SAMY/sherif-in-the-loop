@@ -1,4 +1,5 @@
-"""Output filter for the streamed answer: the widget shows plain text, and links only as cards.
+"""Output filter for the streamed answer: the widget shows plain text, links only as cards,
+and no contact details other than Sherif's public email.
 
 The prompt asks for this, but models still slip (bold markers, a raw URL, a tool call
 written out as text). This removes those deterministically while streaming: text is
@@ -17,12 +18,40 @@ _URL = re.compile(r"\(?<?(?:https?://|www\.)[^\s)>]*[)>]?")
 _BOLD = re.compile(r"\*\*|__")
 _HEADING = re.compile(r"(?m)^#{1,6}\s+")
 _SPACES = re.compile(r"[ \t]{2,}")
+PUBLIC_EMAIL = "sherif.ai.nlp@gmail.com"
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# 10+ digits with optional single spaces or dashes: phone numbers, not years or prices
+# ("2025, 2026" and "20,000 EGP" have commas and fewer digits).
+_PHONE = re.compile(r"(?<![\w.,])\+?\d(?:[ -]?\d){9,}(?![\w,]|[.]\d)")  # a period ending the sentence is fine
+_DIGIT_TAIL = re.compile(r"\+?\d[\d -]*$")
+_NUMBER = re.compile(r"\d+(?:[.,٫٬]\d+)*")
+_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+
+
+def numbers(text: str) -> set[str]:
+    """Numbers as digit strings: Arabic-Indic digits to ASCII, thousands separators dropped
+    ("20,000", "20 000" and "٢٠٬٠٠٠" all become "20000"), decimals kept ("80.9")."""
+    t = re.sub(r"(?<=\d)[,٬   ](?=\d{3}\b)", "", text.translate(_DIGITS))
+    return {n.replace("٫", ".").replace(",", ".") for n in _NUMBER.findall(t)}
+
+
+def ungrounded_numbers(answer: str, evidence: str) -> list[str]:
+    """Numbers in the answer that appear in neither the search results nor the question.
+
+    Single digits are skipped: the model counts ("3 projects") and paraphrases ("2 to 5").
+    This flags likely fabrications for the trace and the evals; it doesn't block the
+    answer, which has already been streamed by the time the turn ends.
+    """
+    known = numbers(evidence)
+    return sorted(n for n in numbers(answer) if len(n.replace(".", "")) > 1 and n not in known)
 
 
 def clean(text: str) -> str:
     text = _MD_LINK.sub(r"\1", text)
     text = _BRACKETS.sub("", text)
     text = _URL.sub("", text)
+    text = _EMAIL.sub(lambda m: m.group(0) if m.group(0).lower() == PUBLIC_EMAIL else "", text)
+    text = _PHONE.sub("", text)
     text = _BOLD.sub("", text)
     text = _HEADING.sub("", text)
     return _SPACES.sub(" ", text)
@@ -35,6 +64,10 @@ class StreamCleaner:
     def feed(self, piece: str) -> str:
         self.buf += piece
         cut = self._safe_cut()
+        # Hold back a trailing run of digits: it may be the start of a phone number that
+        # arrives over several tokens ("+20 100 ...").
+        if m := _DIGIT_TAIL.search(self.buf, 0, cut):
+            cut = m.start()
         out, self.buf = self.buf[:cut], self.buf[cut:]
         return clean(out)
 

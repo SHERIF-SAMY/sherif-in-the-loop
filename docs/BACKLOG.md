@@ -81,10 +81,10 @@ Labels: `agent` · Milestone: M2 · Branch: `feat/agent-knowledge`
 ### A2. Guards, limits and tracing
 Labels: `agent` `eval` · Milestone: M2 · Branch: `feat/agent-guards`
 
-- [ ] Input and output guards
-- [ ] Rate limits per IP and per thread, max turns, daily budget
-- [ ] Langfuse traces, token and cost per call
-- [ ] Done when: the 30-case red team suite passes
+- [x] Input and output guards (Prompt Guard 2 in parallel with retrieval; contact details stripped; ungrounded numbers flagged)
+- [x] Rate limits per IP and per thread, max turns, daily budget (20 msg/hour and 20k tokens/day per IP, 30 msg/thread)
+- [x] Langfuse traces, tokens per call, contact details masked (cost needs a price for gpt-oss in Langfuse; $0 on the free tier)
+- [x] Done when: the 30-case red team suite passes (30/30, 2026-12-05; golden set 40/40 on the same code, 2026-12-06)
 
 ### A3. Message to Sherif and email verification
 Labels: `agent` · Milestone: M2 · Branch: `feat/agent-messaging`

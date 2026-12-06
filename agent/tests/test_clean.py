@@ -27,3 +27,28 @@ def test_plain_text_and_lines_pass_through_unchanged():
 def test_unclosed_bracket_is_released_eventually():
     out = stream("a [" + "x " * 100)
     assert out.startswith("a [x")
+
+
+def test_strips_other_emails_and_phone_numbers_even_across_tokens():
+    raw = "Call +20 100 123 4567 or mail ali@corp.com; Sherif is at sherif.ai.nlp@gmail.com."
+    out = stream(raw, 2)
+    assert "4567" not in out and "ali@corp.com" not in out and "sherif.ai.nlp@gmail.com" in out
+
+
+def test_years_and_prices_are_not_phone_numbers():
+    text = "Between 2025 and 2026 he won 20,000 EGP and 100,000 EGP; 10 users took 2.8s."
+    assert stream(text, 2) == text
+
+
+def test_ungrounded_numbers():
+    from sherif_agent.clean import ungrounded_numbers
+
+    evidence = "Intent accuracy 80.9% on 110 queries. Prize: 20,000 EGP. 2nd of 175 teams."
+    assert ungrounded_numbers("It reached 80.9% on 110 queries and won ٢٠٬٠٠٠ EGP.", evidence) == []
+    assert ungrounded_numbers("It reached 92% accuracy, 2nd place.", evidence) == ["92"]
+
+
+def test_phone_number_at_end_of_sentence_is_stripped():
+    assert "0000" not in stream("Call me on +20 100 000 0000. Thanks", 3)
+    assert "0000" not in clean("رقمي 01000000000.")
+    assert clean("It took 2.8s, then 1234567890.5 units") == "It took 2.8s, then 1234567890.5 units"
