@@ -14,6 +14,13 @@ Personal portfolio of Sherif Samy, AI engineer and co-founder of Scoutriq. Engli
 - `agent/`: the assistant, a FastAPI service (Python 3.12). `POST /api/agent` streams Server-Sent Events to the chat widget.
 - `vercel.json`: one Vercel project with two services. `/api/*` goes to `agent`, everything else to the site.
 
+## How the assistant works
+
+![Assistant workflow: offline indexing, the online request path, the database and every case](docs/images/assistant_workflow.png)
+
+- **Offline:** `npm run knowledge` exports the site content to `agent/knowledge/site.json`. `agent/ingest.py` splits it into chunks, embeds only the chunks whose hash changed (Gemini `gemini-embedding-001`, 768 dims) and stores them in Neon Postgres with a full-text index.
+- **Online:** each message is validated and rate-limited, then the LangGraph graph runs the input guard and a hybrid search in parallel: pgvector and Postgres full-text, fused with RRF (k = 60), top 4 passages. The model (`gpt-oss-120b` on Groq, `gpt-oss-20b` as fallback) answers from those passages or calls a tool, and the answer streams back over SSE through an output cleaner.
+
 ## Run locally
 
 ```bash
