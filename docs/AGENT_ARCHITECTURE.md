@@ -27,7 +27,7 @@
 - مش هيبعت إيميل بنص حر لأي حد غير شريف. الزائر بيوصله بس templates ثابتة: كود التحقق، وتأكيد الحجز، والـ invite.
 - مش هيتفاوض على مرتب أو يوافق على عروض شغل.
 - مش chatbot عام: أي سؤال برا شريف وشغله بيترفض بأدب.
-- مفيش voice في v1.
+- مفيش رد بالصوت: الزائر يقدر يسأل بصوته (ADR-007)، والرد مكتوب.
 
 ---
 
@@ -152,7 +152,7 @@ sequenceDiagram
 
 | Store | فيه إيه | مدة الاحتفاظ |
 |---|---|---|
-| `kb_chunks` (pgvector) | chunks من `site.ts`، الـ CV، READMEs المشاريع، ملخص تقارير Scoutriq (بس الأجزاء العامة) + embedding + `source_id` + `lang` | لحد ما المحتوى يتغير (re-index في الـ build) |
+| `kb_passages` (pgvector) | chunks من `src/content` (منها ملخص الـ CV وREADMEs المشاريع وتقارير Scoutriq، الأجزاء العامة بس) + embedding + `source_id` + `lang` + `version` | كل نسخة من المحتوى ليها صفوفها (ADR-008) |
 | `checkpoints` (LangGraph Postgres saver) | state المحادثة لكل `thread_id` (منها verified_email) | 30 يوم |
 | `email_codes` | hash الكود، الإيميل، وقت الانتهاء، عدد المحاولات | 1 يوم |
 | `leads` | اسم، إيميل متأكد منه، نوع الطلب، الحالة (booked/cancelled/message) | 180 يوم، أو يتمسح لو الزائر طلب |
@@ -250,6 +250,17 @@ flowchart LR
 - **Context:** شريف محتاج يعرف فوراً بأي حجز أو رسالة (من غير ما يوافق على حاجة).
 - **Options:** إيميل (بطيء)؛ WhatsApp Business (setup تقيل)؛ Telegram bot (مجاني، فيه inline buttons، وشريف استخدمه قبل كده في n8n).
 - **Decision:** Telegram.
+
+### ADR-007: السؤال بالصوت عن طريق Gemini Flash-Lite
+- **Context:** الزائر عايز يسأل بصوته، بالعربي المصري أو الإنجليزي، والمشروع لازم يفضل مجاني.
+- **Options:** (1) Web Speech API في المتصفح: مجاني، بس مش موجود في كل المتصفحات؛ (2) Whisper على Groq: نفس الحساب اللي حصته بتخلص؛ (3) Gemini Flash-Lite: بياخد WebM وMP4 زي ما المتصفح بيسجلهم.
+- **Decision:** Option 3، مع موديل احتياطي. اتجرب على 3 formats باللغتين، والتحويل خد حوالي 1.5 ثانية.
+- **Consequences:** النص بيرجع للمتصفح ويتبعت كسؤال عادي، فبيعدّي على نفس الـ guard والحدود والبحث. 20 تسجيل في الساعة لكل IP، ودقيقة بالكتير لكل تسجيل. التسجيل مش بيتخزن عندنا ومش بيروح لـ Langfuse، بس بيتبعت لـ Google على الـ free tier، والواجهة بتقول ده للزائر وهو بيسجل.
+
+### ADR-008: فهرس المعرفة بنسخ
+- **Context:** الـ production وكل preview بيقروا من نفس الداتابيز. الـ indexing بتاع branch كان بيغيّر إجابات الموقع الحقيقي قبل الـ merge.
+- **Decision:** كل صف عليه `version` = hash من نص المعرفة. كل deployment بيقرا النسخة المطابقة للـ `site.json` بتاعه، ولو مش موجودة بيقرا الأحدث ويكتب warning.
+- **Consequences:** لازم `ingest.py` يشتغل قبل الـ merge. النسخ القديمة بتفضل (حوالي 30 صف لكل نسخة)، والـ embeddings بتتعاد استخدامها بين النسخ.
 
 ---
 

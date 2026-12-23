@@ -20,14 +20,23 @@ Each project in `site.ts` gets its own page with the full story: problem, what I
 - [ ] Content comes from `site.ts` only (no copy in the component)
 - [ ] Project rows on the home page link to their page
 - [ ] `generateMetadata` per project, EN and AR
-- [ ] Works in RTL, light and dark
+- [ ] Works in RTL
+
+### S5. Redesign
+Labels: `site` `agent` · Milestone: M1 · Branch: `feat/redesign`
+
+- [x] New page in both languages: photo first, each project in its own colour, this site as a project with its real tests
+- [x] The assistant stands at the side of the page, suggests questions per section and opens into the chat
+- [x] Voice questions (ADR-007), reply in the visitor's language, and a source card per answer
+- [x] Knowledge corrected and extended: skills, certificates, this site, RentHub accuracy
+- [x] Scoutriq picture taken from the product's own how-to video
 
 ### S2. Mobile navigation menu
 Labels: `site` · Milestone: M1 · Branch: `feat/mobile-nav`
 
-Under 640px the nav links are hidden, so a phone visitor can't jump to a section.
+Since the redesign the section links stay visible on phones as a row that scrolls sideways. Build a menu only if visitors miss the links at its end.
 
-- [ ] Menu button in the header under 640px, opening the four section links plus theme and language
+- [ ] Menu button in the header under 640px, opening the section links
 - [ ] Keyboard and screen reader friendly (aria-expanded, Escape closes, focus returns)
 - [ ] Doesn't collide with the floating assistant button
 
@@ -51,7 +60,7 @@ Labels: `infra` · Milestone: M1 · Branch: `chore/vercel-deploy`
 Labels: `content` · Milestone: M1 · Branch: `content/assets`
 
 - [ ] Higher resolution E-GNITE photo (current one is 480px wide)
-- [ ] Confirm consent for the minors visible in the Scoutriq analysis frames, or blur their faces
+- [x] Scoutriq pictures replaced with a frame from the product's how-to video
 - [ ] Update the CV PDF with the Scoutriq numbers shown on the site
 
 ---
