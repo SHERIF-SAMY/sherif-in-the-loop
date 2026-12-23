@@ -1,9 +1,12 @@
-// Single source of truth for everything the site (and later the assistant) says about Sherif.
+// Facts shown on the site: links, projects, competitions, path and test results.
+// Page wording lives in ui.ts. The longer facts only the assistant uses live in knowledge.ts.
 // Every number here must be real. If a number is not known, leave it out.
 
 export const locales = ["en", "ar"] as const;
 export type Locale = (typeof locales)[number];
 export const hasLocale = (v: string): v is Locale => (locales as readonly string[]).includes(v);
+
+export type L = Record<Locale, string>;
 
 export const links = {
   email: "sherif.ai.nlp@gmail.com",
@@ -11,170 +14,218 @@ export const links = {
   github: "https://github.com/SHERIF-SAMY",
   huggingface: "https://huggingface.co/sherif-911",
   cv: "/Sherif_Samy_AI_Engineer_CV.pdf",
+  renthub: "https://github.com/SHERIF-SAMY/Graduation_Project_FCI",
+  site: "https://github.com/SHERIF-SAMY/sherif-in-the-loop",
 };
 
-type L = Record<Locale, string>;
+// Scoutriq: only Sherif's own work, from his technical reports and git history (Aug-Dec 2026).
+export const scoutriqFacts: { value: string; label: L }[] = [
+  { value: "23 ms", label: { en: "Server blocked per request, was 601 ms", ar: "وقت وقوف السيرفر في كل request، كان 601 ms" } },
+  { value: "22/22", label: { en: "Feedback with the right gendered wording, was 10/22", ar: "feedback بصيغة المذكر أو المؤنث الصح، كان 10/22" } },
+  { value: "0/6", label: { en: "Camera problems blamed on the player, was 3/6", ar: "مشاكل كاميرا اتحسبت على اللاعب، كانت 3/6" } },
+  { value: "2/24", label: { en: "Answers that change between runs, was 5/22", ar: "إجابات بتتغير لما نعيد نفس الفيديو، كانت 5/22" } },
+];
+
+// RentHub load test: 10 concurrent users, simulated LLM latency, live database.
+export const race = { slow: 18.3, fast: 2.8, users: 10 };
 
 export type Project = {
   slug: string;
+  repo: string;
+  stack: string[];
+  /** Name used in the assistant's knowledge and on link cards. */
   name: L;
   kind: L;
-  problem: L;
+  /** Short title and text on the page. */
+  title: L;
+  text: L;
+  /** Fuller description for the assistant. */
   built: L;
-  result?: L;
-  stack: string[];
-  repo?: string;
-  live?: string;
-  image?: { src: string; alt: L; w: number; h: number };
-  chart?: "renthub";
 };
 
+// The four smaller projects. Scoutriq, RentHub and this site have their own sections.
 export const projects: Project[] = [
   {
-    slug: "renthub",
-    name: { en: "RentHub AI", ar: "RentHub AI" },
-    kind: { en: "Graduation project", ar: "مشروع التخرج" },
-    problem: {
-      en: "Renting on a marketplace meant filters, forms and back-and-forth with support.",
-      ar: "الإيجار على المنصة كان معناه فلاتر وفورمز ورسايل كتير مع الدعم.",
+    slug: "nl-to-sql",
+    repo: "https://github.com/SHERIF-SAMY/Graduation_Project_GEN_AI_DEPI",
+    stack: ["FastAPI", "LangChain", "Ollama", "LLaMA 3", "Docker"],
+    name: { en: "Natural Language to SQL", ar: "من الكلام لـ SQL" },
+    kind: { en: "DEPI graduation project, team project", ar: "مشروع تخرج DEPI، شغل فريق" },
+    title: { en: "Questions into SQL", ar: "أسئلة بتتحول لـ SQL" },
+    text: {
+      en: "Ask a database in Arabic or English. A local LLaMA 3 writes the query, remembers the conversation and explains the result in plain words.",
+      ar: "اسأل الداتابيز بالعربي أو الإنجليزي. موديل LLaMA 3 محلي بيكتب الـ query، وفاكر المحادثة، وبيشرح النتيجة بكلام بسيط.",
     },
     built: {
-      en: "An Arabic/English assistant that searches, books and cancels rentals in conversation, wired into the .NET backend with JWT auth and parameterized SQL.",
-      ar: "مساعد عربي/إنجليزي بيدور ويحجز ويلغي الإيجار بالكلام، متوصل بالـ .NET backend بـ JWT و SQL آمن.",
+      en: "Sherif built the API of this team project (the frontend was built by the frontend team). It turns Arabic or English questions into SQL Server queries with a local LLaMA 3 model running on Ollama, keeps conversation memory, and explains the results in plain language. Containerized with Docker, with SQLAlchemy for the database layer.",
+      ar: "شريف عمل الـ API بتاع المشروع ده (الـ frontend عمله فريق الـ frontend). بيحول الأسئلة العربي والإنجليزي لـ SQL Server queries بموديل LLaMA 3 محلي شغال على Ollama، وفاكر المحادثة، وبيشرح النتيجة بكلام بسيط. متشغل بـ Docker، والتعامل مع الداتابيز بـ SQLAlchemy.",
     },
-    result: {
-      en: "Made the pipeline fully async: 10 concurrent users served in 2.8s instead of 18.3s (6.6x).",
-      ar: "خليت الـ pipeline كله async: 10 مستخدمين في نفس الوقت اتخدموا في 2.8 ثانية بدل 18.3 (أسرع 6.6 مرة).",
-    },
-    chart: "renthub",
-    stack: ["FastAPI", "asyncio", "LangChain", "Groq", "SQL Server", ".NET"],
-    repo: "https://github.com/SHERIF-SAMY/Graduation_Project_FCI",
   },
   {
     slug: "fine-tuning",
+    repo: "https://github.com/SHERIF-SAMY/LLM-Finetuning",
+    stack: ["LLaMA Factory", "W&B", "vLLM", "Locust"],
     name: { en: "LLM Fine-Tuning Pipeline", ar: "Pipeline لعمل Fine-Tuning" },
     kind: { en: "Learning project", ar: "مشروع تعلم" },
-    problem: {
-      en: "Understand the full path from raw data to a served fine-tuned model.",
-      ar: "أفهم الطريق كله من الداتا لحد موديل متدرب وشغال كـ service.",
+    title: { en: "A fine-tuned model, end to end", ar: "موديل متدرّب من الأول للآخر" },
+    text: {
+      en: "Built the dataset, trained Qwen2.5 with LoRA, served it with vLLM and load-tested it.",
+      ar: "عملت الداتا، ودرّبت Qwen2.5 بـ LoRA، وشغّلته بـ vLLM، وعملت عليه load test.",
     },
     built: {
-      en: "Distilled an instruction dataset, fine-tuned Qwen2.5 with LoRA in LLaMA Factory, tracked runs in W&B, served it with vLLM and load-tested it with Locust.",
-      ar: "عملت instruction dataset بالـ distillation، ودربت Qwen2.5 بـ LoRA في LLaMA Factory، وتابعت التجارب في W&B، وشغلته بـ vLLM وعملت load test بـ Locust.",
+      en: "A learning project to go through the full path from raw data to a served model. He distilled an instruction dataset, fine-tuned Qwen2.5 with LoRA in LLaMA Factory, tracked the runs in Weights & Biases, served the model with vLLM and load-tested it with Locust.",
+      ar: "مشروع تعلم علشان يمشي الطريق كله من الداتا الخام لحد موديل شغال كـ service. عمل instruction dataset بالـ distillation، ودرّب Qwen2.5 بـ LoRA في LLaMA Factory، وتابع التجارب في Weights & Biases، وشغّل الموديل بـ vLLM، وعمل عليه load test بـ Locust.",
     },
-    stack: ["Qwen2.5", "LoRA", "LLaMA Factory", "W&B", "vLLM", "Locust"],
-    repo: "https://github.com/SHERIF-SAMY/LLM-Finetuning",
-  },
-  {
-    slug: "nl-to-sql",
-    name: { en: "Natural Language to SQL", ar: "من الكلام لـ SQL" },
-    kind: { en: "DEPI graduation project", ar: "مشروع تخرج DEPI" },
-    problem: {
-      en: "Business users can't write SQL, in Arabic or English.",
-      ar: "اليوزر العادي مش بيعرف يكتب SQL، لا بالعربي ولا بالإنجليزي.",
-    },
-    built: {
-      en: "An API that turns Arabic and English questions into safe SQL, keeps conversation memory, explains results in plain language and can answer with speech.",
-      ar: "API بيحول الأسئلة العربي والإنجليزي لـ SQL آمن، فاكر المحادثة، بيشرح النتيجة بكلام بسيط، وممكن يرد بالصوت.",
-    },
-    stack: ["FastAPI", "LangChain", "Ollama", "LLaMA 3", "SQLAlchemy", "Docker"],
-    repo: "https://github.com/SHERIF-SAMY/Graduation_Project_GEN_AI_DEPI",
   },
   {
     slug: "procurement-agents",
+    repo: "https://github.com/SHERIF-SAMY/agentic-procurement-system",
+    stack: ["CrewAI", "Groq", "Tavily", "Pydantic"],
     name: { en: "Procurement Multi-Agent System", ar: "نظام Multi-Agent للمشتريات" },
     kind: { en: "Learning project", ar: "مشروع تعلم" },
-    problem: {
-      en: "Comparing products across stores by hand takes hours.",
-      ar: "مقارنة المنتجات بين المواقع بإيدك بتاخد ساعات.",
+    title: { en: "Agents that shop around", ar: "Agents بتلف على المحلات" },
+    text: {
+      en: "They search the web, read product pages and hand back a procurement report.",
+      ar: "بتدوّر على النت، وتقرا صفحات المنتجات، وترجعلك بتقرير مشتريات.",
     },
     built: {
-      en: "CrewAI agents that write search queries, search the web, scrape product pages and produce an HTML procurement report, with Pydantic-validated outputs.",
-      ar: "Agents بـ CrewAI بتكتب search queries، وتدور على النت، وتسحب بيانات المنتجات، وتطلع تقرير HTML، والـ outputs متأكد منها بـ Pydantic.",
+      en: "A crew of CrewAI agents (search query writing, web search, product extraction, report writing) that compares products across e-commerce sites and writes an HTML procurement report. Search runs on Tavily, page extraction on ScrapeGraph, the models on Groq. Every agent's output is validated with Pydantic, and runs are monitored with AgentOps.",
+      ar: "فريق agents بـ CrewAI (كتابة الـ search queries، والبحث على النت، واستخراج بيانات المنتجات، وكتابة التقرير) بيقارن المنتجات بين مواقع البيع وبيطلع تقرير مشتريات HTML. البحث بـ Tavily، واستخراج الصفحات بـ ScrapeGraph، والموديلات على Groq. مخرجات كل agent بتتراجع بـ Pydantic، والتشغيل متابَع بـ AgentOps.",
     },
-    stack: ["CrewAI", "Groq", "Tavily", "ScrapeGraph", "Pydantic", "AgentOps"],
-    repo: "https://github.com/SHERIF-SAMY/agentic-procurement-system",
   },
   {
     slug: "booking-agent",
+    repo: "https://github.com/SHERIF-SAMY/AI-PersonalAssistant-N8N",
+    stack: ["n8n", "RAG", "Supabase Vector"],
     name: { en: "AI Booking & Automation Agent", ar: "Agent للحجز والأتمتة" },
     kind: { en: "Automation project", ar: "مشروع أتمتة" },
-    problem: {
-      en: "A small business answered booking questions by hand on Telegram.",
-      ar: "بيزنس صغير كان بيرد على أسئلة الحجز بإيده على Telegram.",
+    title: { en: "Bookings on Telegram", ar: "حجوزات على Telegram" },
+    text: {
+      en: "Answers a small business's customers from its own documents and books them into Google Calendar.",
+      ar: "بيرد على عملاء بيزنس صغير من مستنداته، وبيحجزلهم على Google Calendar.",
     },
     built: {
-      en: "A Telegram assistant that answers from a RAG knowledge base and books through Google Calendar, Sheets and Gmail.",
-      ar: "مساعد على Telegram بيرد من knowledge base بالـ RAG وبيحجز عن طريق Google Calendar و Sheets و Gmail.",
+      en: "A small business used to answer booking questions by hand on Telegram. Sherif built an n8n workflow with an AI agent that answers from the business's own documents (RAG on Supabase Vector) and books through Google Calendar, Sheets and Gmail.",
+      ar: "بيزنس صغير كان بيرد على أسئلة الحجز بإيده على Telegram. شريف عمل workflow على n8n فيه AI agent بيرد من مستندات البيزنس نفسه (RAG على Supabase Vector) وبيحجز عن طريق Google Calendar وSheets وGmail.",
     },
-    image: {
-      src: "/img/booking-agent-workflow.webp",
-      alt: { en: "The n8n workflow: Telegram trigger, AI agent, vector store and Google Workspace tools", ar: "الـ workflow في n8n: Telegram، والـ AI agent، والـ vector store، وأدوات Google Workspace" },
-      w: 1191,
-      h: 964,
-    },
-    stack: ["n8n", "RAG", "Supabase Vector", "HF Embeddings", "Telegram"],
-    repo: "https://github.com/SHERIF-SAMY/AI-PersonalAssistant-N8N",
   },
 ];
 
-export type Award = { event: string; field?: L; place: L; project: string; year: string; note?: L; image?: { src: string; alt: L } };
+export type Award = {
+  event: string;
+  project: string;
+  year: string;
+  place: L;
+  /** Shown instead of the place when the prize is the news. */
+  headline?: L;
+  field?: L;
+  prize?: L;
+  image: { src: string; alt: L; focus: string };
+};
 
 export const awards: Award[] = [
-  { event: "Meta x Career 180, Techne Summit Alexandria", field: { en: "1,000+ startups", ar: "+1,000 ستارت أب" }, place: { en: "2nd", ar: "التاني" }, project: "Scoutriq", year: "2026", image: { src: "/img/award-techne.webp", alt: { en: "The Scoutriq team holding the 2nd place cheque at Techne Summit", ar: "فريق Scoutriq ماسك شيك المركز التاني في Techne Summit" } } },
-  { event: "Cairo AI Hackathon", place: { en: "Funded", ar: "تمويل" }, project: "ScoutAI", year: "2025", note: { en: "EGP 100,000", ar: "100,000 جنيه" }, image: { src: "/img/award-cairo.webp", alt: { en: "The ScoutAI team holding the EGP 100,000 cheque at Cairo AI Hackathon", ar: "فريق ScoutAI ماسك شيك الـ 100,000 جنيه في Cairo AI Hackathon" } } },
-  { event: "IC-ESI, AASTMT", field: { en: "175 teams", ar: "175 فريق" }, place: { en: "1st", ar: "الأول" }, project: "Arabic plate OCR", year: "2025", image: { src: "/img/award-icesi.webp", alt: { en: "Sherif holding the IC-ESI 2025 first place certificate and shield", ar: "شريف ماسك شهادة ودرع المركز الأول في IC-ESI 2025" } } },
-  { event: "AI Vibes Hackathon, ITI Tanta", field: { en: "120+ teams", ar: "+120 فريق" }, place: { en: "1st", ar: "الأول" }, project: "ScoutAI", year: "2025", image: { src: "/img/award-vibes.webp", alt: { en: "The ScoutAI team with the 1st place cheque at AI Vibes Hackathon", ar: "فريق ScoutAI مع شيك المركز الأول في AI Vibes Hackathon" } } },
-  { event: "AI Proto Hackathon, Creativa Tanta", place: { en: "1st", ar: "الأول" }, project: "ScoutAI", year: "2025", image: { src: "/img/award-proto.webp", alt: { en: "The ScoutAI team on stage behind the 1st place banner at AI Proto Hackathon", ar: "فريق ScoutAI على المسرح ورا لافتة المركز الأول في AI Proto Hackathon" } } },
-  { event: "E-GNITE, Nile University", field: { en: "70+ teams", ar: "+70 فريق" }, place: { en: "2nd", ar: "التاني" }, project: "ScoutAI", year: "2025", note: { en: "EGP 20,000", ar: "20,000 جنيه" }, image: { src: "/img/award-egnite.webp", alt: { en: "The ScoutAI team holding the 2nd place cheque at E-GNITE, Nile University", ar: "فريق ScoutAI ماسك شيك المركز التاني في E-GNITE بجامعة النيل" } } },
+  {
+    event: "Meta x Career 180, Techne Summit",
+    project: "Scoutriq",
+    year: "2026",
+    place: { en: "2nd", ar: "التاني" },
+    field: { en: "over 1,000 startups", ar: "أكتر من 1,000 startup" },
+    image: { src: "/img/award-techne.webp", focus: "center 62%", alt: { en: "The Scoutriq team holding the 2nd place cheque at Techne Summit", ar: "فريق Scoutriq ماسك شيك المركز التاني في Techne Summit" } },
+  },
+  {
+    event: "Cairo AI Hackathon",
+    project: "ScoutAI",
+    year: "2025",
+    place: { en: "funded", ar: "تمويل" },
+    headline: { en: "EGP 100,000", ar: "100,000 جنيه" },
+    prize: { en: "EGP 100,000", ar: "100,000 جنيه" },
+    image: { src: "/img/award-cairo.webp", focus: "center 60%", alt: { en: "The ScoutAI team holding the EGP 100,000 cheque", ar: "فريق ScoutAI ماسك شيك الـ 100,000 جنيه" } },
+  },
+  {
+    event: "IC-ESI, AASTMT",
+    project: "Plate OCR",
+    year: "2025",
+    place: { en: "1st", ar: "الأول" },
+    field: { en: "175 teams", ar: "175 فريق" },
+    image: { src: "/img/award-icesi.webp", focus: "center 22%", alt: { en: "Sherif holding the IC-ESI certificate and shield", ar: "شريف ماسك شهادة ودرع IC-ESI" } },
+  },
+  {
+    event: "AI Vibes, ITI Tanta",
+    project: "ScoutAI",
+    year: "2025",
+    place: { en: "1st", ar: "الأول" },
+    field: { en: "120+ teams", ar: "أكتر من 120 فريق" },
+    image: { src: "/img/award-vibes.webp", focus: "center 30%", alt: { en: "The ScoutAI team with the 1st place cheque at AI Vibes", ar: "فريق ScoutAI مع شيك المركز الأول في AI Vibes" } },
+  },
+  {
+    event: "AI Proto, Creativa Tanta",
+    project: "ScoutAI",
+    year: "2025",
+    place: { en: "1st", ar: "الأول" },
+    image: { src: "/img/award-proto.webp", focus: "center 60%", alt: { en: "The ScoutAI team behind the 1st place banner at AI Proto", ar: "فريق ScoutAI ورا لافتة المركز الأول في AI Proto" } },
+  },
+  {
+    event: "E-GNITE, Nile University",
+    project: "ScoutAI",
+    year: "2025",
+    place: { en: "2nd", ar: "التاني" },
+    field: { en: "70+ teams", ar: "أكتر من 70 فريق" },
+    prize: { en: "EGP 20,000", ar: "20,000 جنيه" },
+    image: { src: "/img/award-egnite.webp", focus: "center 50%", alt: { en: "The ScoutAI team holding the 2nd place cheque at E-GNITE", ar: "فريق ScoutAI ماسك شيك المركز التاني في E-GNITE" } },
+  },
 ];
 
 export type Step = { when: L; what: L; where: L; detail: L };
 
+// Newest first.
 export const path: Step[] = [
   {
-    when: { en: "Jul 2024 – Nov 2026", ar: "يوليو 2024 – نوفمبر 2026" },
-    what: { en: "AI & Cloud Representative", ar: "AI & Cloud Representative" },
-    where: { en: "Huawei Cloud Northern Africa", ar: "Huawei Cloud شمال أفريقيا" },
-    detail: { en: "Ran workshops, hackathons and technical sessions for developer communities.", ar: "نظمت ورش وهاكاثونات وجلسات تقنية لمجتمعات المطورين." },
-  },
-  {
-    when: { en: "Jun – Dec 2025", ar: "يونيو – ديسمبر 2025" },
-    what: { en: "Generative AI trainee", ar: "متدرب Generative AI" },
-    where: { en: "Digital Egypt Pioneers (DEPI)", ar: "رواد مصر الرقمية (DEPI)" },
-    detail: { en: "LLMs, prompt engineering, RAG, computer vision and GANs, ending with the NL-to-SQL project.", ar: "LLMs و prompt engineering و RAG و computer vision و GANs، وآخرها مشروع NL-to-SQL." },
-  },
-  {
-    when: { en: "Aug – Sep 2025", ar: "أغسطس – سبتمبر 2025" },
-    what: { en: "Generative AI trainee", ar: "متدرب Generative AI" },
-    where: { en: "ITI x NVIDIA Deep Learning Institute", ar: "ITI x NVIDIA Deep Learning Institute" },
-    detail: { en: "Hands-on NVIDIA DLI labs on RAG and LLM workflows.", ar: "لابات NVIDIA DLI عملية على RAG و LLM workflows." },
-  },
-  {
-    when: { en: "Sep 2025 – now", ar: "سبتمبر 2025 – دلوقتي" },
-    what: { en: "Co-founder & AI engineer", ar: "Co-founder و AI engineer" },
+    when: { en: "Sep 2025 to now", ar: "من سبتمبر 2025 لحد دلوقتي" },
+    what: { en: "Co-founder and AI engineer", ar: "مؤسس مشارك وAI engineer" },
     where: { en: "Scoutriq", ar: "Scoutriq" },
-    detail: { en: "Building the AI engine and production API that score youth players on training drills from a phone video.", ar: "ببني الـ AI engine والـ production API اللي بيقيموا اللاعيبة الصغيرين في التمارين من فيديو موبايل." },
+    detail: {
+      en: "Remote. Builds the LLM judge-and-coach layer and the production API that turn a phone video of a training drill into feedback for the player and the coach.",
+      ar: "عن بُعد. بيبني طبقة الـ LLM judge والـ coach والـ production API اللي بيحولوا فيديو تمرين متصور بالموبايل لـ feedback للاعب وللمدرب.",
+    },
   },
   {
     when: { en: "Jul 2026", ar: "يوليو 2026" },
-    what: { en: "B.Sc. Computer & Information Science", ar: "بكالوريوس حاسبات ومعلومات" },
+    what: { en: "B.Sc. Computer and Information Science", ar: "بكالوريوس حاسبات ومعلومات" },
     where: { en: "Kafr El Sheikh University", ar: "جامعة كفر الشيخ" },
-    detail: { en: "Graduated with RentHub AI as the graduation project.", ar: "اتخرجت ومشروع التخرج كان RentHub AI." },
+    detail: { en: "Graduated with RentHub AI as the graduation project.", ar: "اتخرج ومشروع التخرج كان RentHub AI." },
+  },
+  {
+    when: { en: "Jul 2024 to Nov 2026", ar: "يوليو 2024 لـ نوفمبر 2026" },
+    what: { en: "AI and Cloud Representative", ar: "AI and Cloud Representative" },
+    where: { en: "Huawei Cloud Northern Africa", ar: "Huawei Cloud شمال أفريقيا" },
+    detail: {
+      en: "Cairo. Promoted Huawei Cloud's AI and cloud services in developer communities, and supported the organization of AI workshops, hackathons and technical sessions.",
+      ar: "القاهرة. عرّف مجتمعات المطورين بخدمات الـ AI والـ cloud بتاعة Huawei Cloud، وشارك في تنظيم ورش AI وهاكاثونات وجلسات تقنية.",
+    },
+  },
+  {
+    when: { en: "Jun to Dec 2025", ar: "يونيو لـ ديسمبر 2025" },
+    what: { en: "Generative AI trainee", ar: "متدرب Generative AI" },
+    where: { en: "Digital Egypt Pioneers (DEPI)", ar: "رواد مصر الرقمية (DEPI)" },
+    detail: {
+      en: "LLMs, prompt engineering, RAG, computer vision, GANs and transfer learning, ending with the natural-language-to-SQL project.",
+      ar: "LLMs وprompt engineering وRAG وcomputer vision وGANs وtransfer learning، وآخرها مشروع تحويل الكلام لـ SQL.",
+    },
+  },
+  {
+    when: { en: "Aug to Sep 2025", ar: "أغسطس لـ سبتمبر 2025" },
+    what: { en: "Generative AI trainee", ar: "متدرب Generative AI" },
+    where: { en: "ITI with NVIDIA Deep Learning Institute", ar: "ITI مع NVIDIA Deep Learning Institute" },
+    detail: { en: "Hands-on NVIDIA DLI labs on prompt engineering, RAG and LLM workflows.", ar: "لابات NVIDIA DLI عملية على prompt engineering وRAG وLLM workflows." },
   },
 ];
 
-// Scoutriq: only Sherif's own work, from his technical reports and git history (Aug-Dec 2026).
-export const scoutriq = {
-  metrics: [
-    { label: { en: "Answers that change between runs", ar: "إجابات بتتغير من run للتاني" }, before: 5 / 22, after: 2 / 24, beforeText: "5/22", afterText: "2/24", better: "lower" },
-    { label: { en: "Coach feedback with the right gendered wording", ar: "feedback المدرب بصيغة المذكر/المؤنث الصح" }, before: 10 / 22, after: 22 / 22, beforeText: "10/22", afterText: "22/22", better: "higher" },
-    { label: { en: "Camera problems blamed on the player", ar: "مشاكل كاميرا اتحسبت غلط على اللاعب" }, before: 3 / 6, after: 0 / 6, beforeText: "3/6", afterText: "0/6", better: "lower" },
-  ],
-  facts: [
-    { value: "601 → 23 ms", label: { en: "event-loop block per /analyze request", ar: "وقف الـ event loop في كل request لـ /analyze" } },
-    { value: "$0.0025", label: { en: "LLM cost per analysis (2 Gemini calls)", ar: "تكلفة الـ LLM لكل تحليل (2 Gemini calls)" } },
-    { value: "11/11", label: { en: "regression videos reproduced exactly", ar: "فيديوهات regression بتطلع نفس النتيجة بالظبط" } },
-    { value: "~42 GPU-h", label: { en: "for 2,000 videos a month with a nightly batch", ar: "لـ 2,000 فيديو في الشهر بالـ nightly batch" } },
-  ],
+// How the assistant is tested. The questions come from agent/evals (see tests.json);
+// update the numbers here after every full run.
+export const evals = {
+  golden: { score: "40/40", first: 36 },
+  redteam: { score: "30/30", first: 26 },
+  unitTests: 57,
+  blockedByGuard: 8,
+  p95Seconds: 4,
 };
