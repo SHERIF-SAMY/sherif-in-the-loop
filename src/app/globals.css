@@ -172,11 +172,12 @@ button:disabled { cursor: default; opacity: 0.55; }
 [dir="rtl"] .hero h1 { font-size: clamp(64px, 9.4vw, 136px); line-height: 1.32; }
 .hero-text > p { margin: 44px 0 34px; max-width: 23em; font-size: 22px; font-weight: 500; line-height: 1.5; }
 [dir="rtl"] .hero-text > p { line-height: 1.75; }
-.hero-photo { flex: 1 1 360px; min-width: 0; display: grid; place-items: center; }
+.hero-photo { flex: 1 1 360px; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
 /* The cut-out is placed so his face sits on the box's centre and both shoulders reach its sides. */
 .photo {
   position: relative;
-  height: clamp(430px, min(100vh, 860px) - 180px, 640px);
+  /* As tall as the screen allows, but never wider than its column. */
+  width: min(100%, clamp(430px, min(100vh, 860px) - 180px, 640px) * 428 / 610);
   aspect-ratio: 428 / 610;
   overflow: hidden;
   border-radius: 0 0 44px 44px;
@@ -540,7 +541,7 @@ button:disabled { cursor: default; opacity: 0.55; }
   .hero h1 { font-size: 14vw; margin-bottom: 4px; }
   [dir="rtl"] .hero h1 { font-size: 12.8vw; line-height: 1.4; }
   .hero-photo { flex: none; order: 1; }
-  .photo { width: min(82vw, 360px); height: auto; }
+  .photo { width: min(82vw, 360px); }
   .hero-text > p { order: 2; margin: 26px 0 24px; font-size: 19px; }
   .hero-text > .actions { order: 3; }
 
