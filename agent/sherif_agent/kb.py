@@ -38,6 +38,12 @@ def load(path: Path = KNOWLEDGE_FILE) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def version(data: dict | None = None) -> str:
+    """Identifies this exact knowledge text, so a deployment reads the index built from it."""
+    docs = json.dumps((data or load())["docs"], ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(docs.encode()).hexdigest()[:12]
+
+
 def split(text: str, max_chars: int = MAX_CHARS) -> list[str]:
     """Split on line boundaries so no piece exceeds max_chars (a single long line is cut hard)."""
     pieces: list[str] = []
@@ -77,6 +83,10 @@ _STOP = {
     "the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "with", "is", "are", "was", "did", "does", "do",
     "he", "his", "him", "what", "which", "who", "how", "has", "have", "about", "me", "tell", "any", "it", "at",
     "في", "من", "علي", "عن", "مع", "هو", "هي", "ايه", "اي", "ازاي", "هل", "اللي", "ده", "دي", "كان", "عمل", "قبل",
+    # He is in every document, so his name ranks nothing. "كام" (how many) would match "كاميرا" and "كامل".
+    "sherif", "شريف", "كام", "many", "much",
+    # A greeting in front of a question
+    "hi", "hello", "hey", "there", "thanks", "سلام", "عليكم", "اهلا", "ازيك", "ممكن", "لو", "سمحت",
 }
 
 

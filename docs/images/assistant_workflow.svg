@@ -1,0 +1,309 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1740" viewBox="0 0 1800 1740">
+<defs>
+<marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e3a8a"/></marker>
+<marker id="mdb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker>
+<marker id="merr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker>
+</defs>
+<style>
+text{font-family:"Segoe UI",Arial,sans-serif;fill:#111827}
+.h1{font-size:30px;font-weight:700} .sub{font-size:16px;fill:#475569}
+.band{font-size:17px;font-weight:700;letter-spacing:.5px}
+.t{font-size:16.5px;font-weight:700} .l{font-size:14.5px}
+.badge{font-size:13px;font-weight:700;fill:#fff}
+.a{stroke:#1e3a8a;stroke-width:2.4} .adb{stroke:#d97706;stroke-width:2.2;stroke-dasharray:7 5}
+.aerr{stroke:#b91c1c;stroke-width:2.2;stroke-dasharray:7 5}
+.al{font-size:13px;fill:#1e3a8a;font-weight:600}
+.dbl{font-size:13px;fill:#92400e;font-weight:600} .dbt{font-size:15px;font-weight:700;fill:#92400e} .dbx{font-size:13.5px;fill:#451a03}
+.ct{font-size:14px;font-weight:700} .cl{font-size:13.5px;fill:#334155}
+</style>
+<rect width="1800" height="1740" fill="#ffffff"/>
+<text x="40" y="48" class="h1">Portfolio assistant (sherif-in-the-loop): workflow</text>
+<text x="40" y="72" class="sub">Matches the code in agent/. Python FastAPI + LangGraph on Vercel, Neon Postgres, Gemini models.</text>
+
+<rect x="20" y="88" width="1410" height="222" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 5"/>
+<text x="40" y="114" class="band" fill="#475569">OFFLINE — indexing (run ingest.py when the site content changes)</text>
+<rect x="20" y="330" width="1410" height="935" rx="14" fill="#fbfcff" stroke="#93a8f0" stroke-dasharray="6 5"/>
+<text x="40" y="356" class="band" fill="#2346E8">ONLINE — one visitor message (POST /api/agent)</text>
+<rect x="40" y="128" width="300" height="165" rx="10" fill="#eef2f7" stroke="#64748b" stroke-width="2"/>
+<circle cx="62" cy="150" r="14" fill="#64748b"/>
+<text x="62" y="155" text-anchor="middle" class="badge">O1</text>
+<text x="84" y="156" class="t" fill="#64748b">Site content</text>
+<text x="54" y="180" class="l" style="font-size:14.5px">src/content: site, ui, knowledge</text>
+<text x="54" y="200" class="l" style="font-size:14.5px">the same facts the site shows</text>
+<text x="54" y="220" class="l" style="font-size:14.5px">+ deeper project facts, EN and AR</text>
+<rect x="380" y="128" width="300" height="165" rx="10" fill="#eef2f7" stroke="#64748b" stroke-width="2"/>
+<circle cx="402" cy="150" r="14" fill="#64748b"/>
+<text x="402" y="155" text-anchor="middle" class="badge">O2</text>
+<text x="424" y="156" class="t" fill="#64748b">Export to site.json</text>
+<text x="394" y="180" class="l" style="font-size:14.5px">npm run knowledge</text>
+<text x="394" y="200" class="l" style="font-size:14.5px">scripts/export-knowledge.mts</text>
+<text x="394" y="220" class="l" style="font-size:14.5px">28 docs (14 EN + 14 AR)</text>
+<text x="394" y="240" class="l" style="font-size:14.5px">+ 11 official links (registry)</text>
+<rect x="720" y="128" width="300" height="165" rx="10" fill="#eef2f7" stroke="#64748b" stroke-width="2"/>
+<circle cx="742" cy="150" r="14" fill="#64748b"/>
+<text x="742" y="155" text-anchor="middle" class="badge">O3</text>
+<text x="764" y="156" class="t" fill="#64748b">Chunk + hash (kb.py)</text>
+<text x="734" y="180" class="l" style="font-size:14.5px">split on lines, max 1600 chars</text>
+<text x="734" y="200" class="l" style="font-size:14.5px">→ 29 chunks, id = doc#n</text>
+<text x="734" y="220" class="l" style="font-size:14.5px">sha256 hash of title + text</text>
+<text x="734" y="240" class="l" style="font-size:14.5px">normalize() → search_text</text>
+<rect x="1060" y="128" width="300" height="165" rx="10" fill="#eef2f7" stroke="#64748b" stroke-width="2"/>
+<circle cx="1082" cy="150" r="14" fill="#64748b"/>
+<text x="1082" y="155" text-anchor="middle" class="badge">O4</text>
+<text x="1104" y="156" class="t" fill="#64748b">Embed only what changed</text>
+<text x="1074" y="180" class="l" style="font-size:14.5px">compare hashes with the DB</text>
+<text x="1074" y="200" class="l" style="font-size:14.5px">gemini-embedding-001</text>
+<text x="1074" y="220" class="l" style="font-size:14.5px">RETRIEVAL_DOCUMENT, 768 dims</text>
+<text x="1074" y="240" class="l" style="font-size:14.5px">stored as a new version</text>
+<line x1="340" y1="210.5" x2="380" y2="210.5" class="a" marker-end="url(#m)"/>
+<line x1="680" y1="210.5" x2="720" y2="210.5" class="a" marker-end="url(#m)"/>
+<line x1="1020" y1="210.5" x2="1060" y2="210.5" class="a" marker-end="url(#m)"/>
+<line x1="1360" y1="210.5" x2="1450" y2="210.5" class="adb" marker-end="url(#mdb)"/>
+<rect x="40" y="372" width="310" height="138" rx="10" fill="#eaf1ff" stroke="#2346E8" stroke-width="2"/>
+<circle cx="62" cy="394" r="14" fill="#2346E8"/>
+<text x="62" y="399" text-anchor="middle" class="badge">1</text>
+<text x="84" y="400" class="t" fill="#2346E8">Visitor asks</text>
+<text x="54" y="424" class="l" style="font-size:14.5px">types, or records up to a minute</text>
+<text x="54" y="444" class="l" style="font-size:14.5px">voice → Gemini writes the text</text>
+<text x="54" y="464" class="l" style="font-size:14.5px">POST /api/agent {message, lang}</text>
+<rect x="396" y="372" width="310" height="138" rx="10" fill="#eaf1ff" stroke="#2346E8" stroke-width="2"/>
+<circle cx="418" cy="394" r="14" fill="#2346E8"/>
+<text x="418" y="399" text-anchor="middle" class="badge">2</text>
+<text x="440" y="400" class="t" fill="#2346E8">FastAPI checks (main.py)</text>
+<text x="410" y="424" class="l" style="font-size:14.5px">Pydantic: 1 to 1000 chars</text>
+<text x="410" y="444" class="l" style="font-size:14.5px">sanitize(): drop invisible chars</text>
+<text x="410" y="464" class="l" style="font-size:14.5px">bad input → 422</text>
+<rect x="752" y="372" width="310" height="138" rx="10" fill="#eaf1ff" stroke="#2346E8" stroke-width="2"/>
+<circle cx="774" cy="394" r="14" fill="#2346E8"/>
+<text x="774" y="399" text-anchor="middle" class="badge">3</text>
+<text x="796" y="400" class="t" fill="#2346E8">Agent ready?</text>
+<text x="766" y="424" class="l" style="font-size:14.5px">Gemini key + DB URL?</text>
+<text x="766" y="444" class="l" style="font-size:14.5px">no → echo mode: test reply</text>
+<text x="766" y="464" class="l" style="font-size:14.5px">      + Sherif&#x27;s email</text>
+<text x="766" y="484" class="l" style="font-size:14.5px">yes → agent mode</text>
+<rect x="1108" y="372" width="310" height="138" rx="10" fill="#eaf1ff" stroke="#2346E8" stroke-width="2"/>
+<circle cx="1130" cy="394" r="14" fill="#2346E8"/>
+<text x="1130" y="399" text-anchor="middle" class="badge">4</text>
+<text x="1152" y="400" class="t" fill="#2346E8">Limits (limits.py)</text>
+<text x="1122" y="424" class="l" style="font-size:14.5px">20 messages / hour, 30 / chat</text>
+<text x="1122" y="444" class="l" style="font-size:14.5px">$0.05 a day per visitor</text>
+<text x="1122" y="464" class="l" style="font-size:14.5px">$0.50 a day, $5 a month in all</text>
+<text x="1122" y="484" class="l" style="font-size:14.5px">over → error event, stop</text>
+<line x1="350" y1="441.0" x2="396" y2="441.0" class="a" marker-end="url(#m)"/>
+<line x1="706" y1="441.0" x2="752" y2="441.0" class="a" marker-end="url(#m)"/>
+<line x1="1062" y1="441.0" x2="1108" y2="441.0" class="a" marker-end="url(#m)"/>
+<line x1="1418" y1="441.0" x2="1450" y2="441.0" class="adb" marker-end="url(#mdb)"/>
+<rect x="40" y="532" width="1380" height="535" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="58" y="556" class="band" fill="#7c3aed">LangGraph (graph.py)   START → retrieve → agent ⇄ tools → END   ·   small talk: START → greet → END, no search   ·   memory per thread_id</text>
+<line x1="1263" y1="510" x2="1263" y2="572" class="a" marker-end="url(#m)"/>
+<text x="1272" y="528" class="al" text-anchor="start">allowed</text>
+<rect x="58" y="572" width="1344" height="240" rx="10" fill="#f6fdf8" stroke="#16a34a" stroke-width="1.6"/>
+<text x="74" y="596" class="t" fill="#15803d">5   Node: retrieve. Runs for every question, before the model; the guard and the search run in parallel</text>
+<rect x="74" y="612" width="300" height="186" rx="10" fill="#fdecec" stroke="#dc2626" stroke-width="2"/>
+<circle cx="96" cy="634" r="14" fill="#dc2626"/>
+<text x="96" y="639" text-anchor="middle" class="badge">5a</text>
+<text x="118" y="640" class="t" fill="#dc2626">Input guard (guard.py)</text>
+<text x="88" y="664" class="l" style="font-size:14.5px">Gemini 3.5 Flash-Lite</text>
+<text x="88" y="684" class="l" style="font-size:14.5px">one question: is it an attack?</text>
+<text x="88" y="704" class="l" style="font-size:14.5px">yes → fixed refusal → END</text>
+<text x="88" y="724" class="l" style="font-size:14.5px">answer model never runs</text>
+<text x="88" y="744" class="l" style="font-size:14.5px">guard down (3 s) → fail open</text>
+<text x="390" y="710" class="al" style="font-size:20px">‖</text>
+<rect x="414" y="612" width="196" height="186" rx="10" fill="#eaf8ee" stroke="#16a34a" stroke-width="2"/>
+<circle cx="436" cy="634" r="14" fill="#16a34a"/>
+<text x="436" y="639" text-anchor="middle" class="badge">5b</text>
+<text x="458" y="640" class="t" fill="#16a34a">Query terms</text>
+<text x="428" y="664" class="l" style="font-size:14px">kb.py terms():</text>
+<text x="428" y="684" class="l" style="font-size:14px">lowercase; Arabic:</text>
+<text x="428" y="704" class="l" style="font-size:14px">no diacritics,</text>
+<text x="428" y="724" class="l" style="font-size:14px">unify alef / ya,</text>
+<text x="428" y="744" class="l" style="font-size:14px">strip al- prefix</text>
+<text x="428" y="764" class="l" style="font-size:14px">+ drop stop words</text>
+<rect x="650" y="612" width="270" height="88" rx="10" fill="#eaf8ee" stroke="#16a34a" stroke-width="2"/>
+<text x="664" y="640" class="t" fill="#16a34a">Vector search (meaning)</text>
+<text x="664" y="664" class="l" style="font-size:14.5px">Gemini RETRIEVAL_QUERY</text>
+<text x="664" y="684" class="l" style="font-size:14.5px">pgvector &lt;=&gt; cosine, top 20</text>
+<rect x="650" y="710" width="270" height="88" rx="10" fill="#eaf8ee" stroke="#16a34a" stroke-width="2"/>
+<text x="664" y="738" class="t" fill="#16a34a">Keyword search (exact)</text>
+<text x="664" y="762" class="l" style="font-size:14.5px">to_tsquery, prefix OR</text>
+<text x="664" y="782" class="l" style="font-size:14.5px">ts_rank_cd, top 20</text>
+<line x1="610" y1="672" x2="650" y2="656" class="a" marker-end="url(#m)"/>
+<line x1="610" y1="738" x2="650" y2="754" class="a" marker-end="url(#m)"/>
+<rect x="960" y="612" width="190" height="186" rx="10" fill="#eaf8ee" stroke="#16a34a" stroke-width="2"/>
+<circle cx="982" cy="634" r="14" fill="#16a34a"/>
+<text x="982" y="639" text-anchor="middle" class="badge">5c</text>
+<text x="1004" y="640" class="t" fill="#16a34a">Fusion</text>
+<text x="974" y="664" class="l" style="font-size:14px">RRF, k = 60</text>
+<text x="974" y="684" class="l" style="font-size:14px">Σ 1 / (60 + rank)</text>
+<text x="974" y="704" class="l" style="font-size:14px">embedding down →</text>
+<text x="974" y="724" class="l" style="font-size:14px">keyword list only</text>
+<line x1="920" y1="656" x2="960" y2="682" class="a" marker-end="url(#m)"/>
+<line x1="920" y1="754" x2="960" y2="728" class="a" marker-end="url(#m)"/>
+<rect x="1190" y="612" width="200" height="186" rx="10" fill="#eaf8ee" stroke="#16a34a" stroke-width="2"/>
+<circle cx="1212" cy="634" r="14" fill="#16a34a"/>
+<text x="1212" y="639" text-anchor="middle" class="badge">5d</text>
+<text x="1234" y="640" class="t" fill="#16a34a">One hit per fact</text>
+<text x="1204" y="664" class="l" style="font-size:14px">EN + AR of a doc</text>
+<text x="1204" y="684" class="l" style="font-size:14px">count once, shown</text>
+<text x="1204" y="704" class="l" style="font-size:14px">in visitor&#x27;s language</text>
+<text x="1204" y="724" class="l" style="font-size:14px">→ top 4 passages</text>
+<text x="1204" y="744" class="l" style="font-size:14px">    with source_id</text>
+<line x1="1150" y1="705" x2="1190" y2="705" class="a" marker-end="url(#m)"/>
+<line x1="1402" y1="700" x2="1450" y2="700" class="adb" marker-end="url(#mdb)"/>
+<rect x="80" y="862" width="330" height="178" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+<circle cx="102" cy="884" r="14" fill="#7c3aed"/>
+<text x="102" y="889" text-anchor="middle" class="badge">7</text>
+<text x="124" y="890" class="t" fill="#7c3aed">Node: tools</text>
+<text x="94" y="914" class="l" style="font-size:14.5px">search_knowledge(query)</text>
+<text x="94" y="934" class="l" style="font-size:14.5px">   → hybrid search again</text>
+<text x="94" y="954" class="l" style="font-size:14.5px">get_links(topics)</text>
+<text x="94" y="974" class="l" style="font-size:14.5px">   → URLs from the fixed registry</text>
+<text x="94" y="994" class="l" style="font-size:14.5px">max 10 round trips</text>
+<rect x="520" y="862" width="440" height="178" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+<circle cx="542" cy="884" r="14" fill="#7c3aed"/>
+<text x="542" y="889" text-anchor="middle" class="badge">6</text>
+<text x="564" y="890" class="t" fill="#7c3aed">Node: agent (the LLM)</text>
+<text x="534" y="914" class="l" style="font-size:14.5px">gemini-3.5-flash-lite</text>
+<text x="534" y="934" class="l" style="font-size:14.5px">thinking low, max 800 tokens</text>
+<text x="534" y="954" class="l" style="font-size:14.5px">system prompt + last 12 messages</text>
+<text x="534" y="974" class="l" style="font-size:14.5px">fallback: gemini-3.1-flash-lite on 429 / 5xx</text>
+<text x="534" y="994" class="l" style="font-size:14.5px">answers or asks for a tool</text>
+<rect x="1070" y="862" width="330" height="178" rx="10" fill="#f1fbe3" stroke="#5a8f1c" stroke-width="2"/>
+<text x="1084" y="890" class="t" fill="#5a8f1c">Final answer (no tool calls)</text>
+<text x="1084" y="914" class="l" style="font-size:14.5px">only facts from the results</text>
+<text x="1084" y="934" class="l" style="font-size:14.5px">missing → &quot;I don&#x27;t have that&quot;</text>
+<text x="1084" y="954" class="l" style="font-size:14.5px">   + Sherif&#x27;s email</text>
+<text x="1084" y="974" class="l" style="font-size:14.5px">off-topic → declines in 1 line</text>
+<text x="1084" y="994" class="l" style="font-size:14.5px">plain text, Sherif in 3rd person</text>
+<line x1="740" y1="812" x2="740" y2="862" class="a" marker-end="url(#m)"/>
+<text x="752" y="842" class="al" text-anchor="start">4 passages, as a search result</text>
+<line x1="520" y1="922" x2="410" y2="922" class="a" marker-end="url(#m)"/>
+<text x="465" y="912" class="al" text-anchor="middle">tool calls</text>
+<line x1="410" y1="982" x2="520" y2="982" class="a" marker-end="url(#m)"/>
+<text x="465" y="972" class="al" text-anchor="middle">results</text>
+<line x1="960" y1="952" x2="1070" y2="952" class="a" marker-end="url(#m)"/>
+<text x="1015" y="942" class="al" text-anchor="middle">done</text>
+<line x1="1420" y1="960" x2="1450" y2="960" class="adb" marker-end="url(#mdb)"/>
+<rect x="1108" y="1102" width="310" height="150" rx="10" fill="#f1fbe3" stroke="#5a8f1c" stroke-width="2"/>
+<circle cx="1130" cy="1124" r="14" fill="#5a8f1c"/>
+<text x="1130" y="1129" text-anchor="middle" class="badge">8</text>
+<text x="1152" y="1130" class="t" fill="#5a8f1c">Stream back (SSE)</text>
+<text x="1122" y="1154" class="l" style="font-size:14.5px">events: meta, step, links,</text>
+<text x="1122" y="1174" class="l" style="font-size:14.5px">    token, done, error</text>
+<text x="1122" y="1194" class="l" style="font-size:14.5px">StreamCleaner strips markdown,</text>
+<text x="1122" y="1214" class="l" style="font-size:14.5px">URLs, other emails and phones</text>
+<rect x="752" y="1102" width="310" height="150" rx="10" fill="#f1fbe3" stroke="#5a8f1c" stroke-width="2"/>
+<circle cx="774" cy="1124" r="14" fill="#5a8f1c"/>
+<text x="774" y="1129" text-anchor="middle" class="badge">9</text>
+<text x="796" y="1130" class="t" fill="#5a8f1c">Widget shows</text>
+<text x="766" y="1154" class="l" style="font-size:14.5px">the answer as it streams</text>
+<text x="766" y="1174" class="l" style="font-size:14.5px">link cards under the answer</text>
+<text x="766" y="1194" class="l" style="font-size:14.5px">the source the answer came from</text>
+<rect x="396" y="1102" width="310" height="150" rx="10" fill="#f1fbe3" stroke="#5a8f1c" stroke-width="2"/>
+<circle cx="418" cy="1124" r="14" fill="#5a8f1c"/>
+<text x="418" y="1129" text-anchor="middle" class="badge">10</text>
+<text x="440" y="1130" class="t" fill="#5a8f1c">After the turn</text>
+<text x="410" y="1154" class="l" style="font-size:14.5px">numbers not in the results</text>
+<text x="410" y="1174" class="l" style="font-size:14.5px">   → logged, not blocked</text>
+<text x="410" y="1194" class="l" style="font-size:14.5px">real cost in USD → spend table</text>
+<text x="410" y="1214" class="l" style="font-size:14.5px">Langfuse trace (emails masked)</text>
+<rect x="40" y="1102" width="310" height="150" rx="10" fill="#fff1f1" stroke="#b91c1c" stroke-width="2"/>
+<circle cx="62" cy="1124" r="14" fill="#b91c1c"/>
+<text x="62" y="1129" text-anchor="middle" class="badge">11</text>
+<text x="84" y="1130" class="t" fill="#b91c1c">Errors</text>
+<text x="54" y="1154" class="l" style="font-size:14.5px">45 s per turn → timeout</text>
+<text x="54" y="1174" class="l" style="font-size:14.5px">both models down → busy</text>
+<text x="54" y="1194" class="l" style="font-size:14.5px">anything else → internal</text>
+<text x="54" y="1214" class="l" style="font-size:14.5px">no internals sent to the browser</text>
+<line x1="1235" y1="1040" x2="1235" y2="1102" class="a" marker-end="url(#m)"/>
+<line x1="1108" y1="1177.0" x2="1062" y2="1177.0" class="a" marker-end="url(#m)"/>
+<line x1="752" y1="1177.0" x2="706" y2="1177.0" class="a" marker-end="url(#m)"/>
+<path d="M 150 1067 L 150 1102" class="aerr" fill="none" marker-end="url(#merr)"/>
+<text x="160" y="1090" class="al" style="fill:#b91c1c">any failure</text>
+<path d="M1450,132 A160.0,22 0 0 1 1770,132 V1238 A160.0,22 0 0 1 1450,1238 Z" fill="#fff7e6" stroke="#d97706" stroke-width="2"/>
+<ellipse cx="1610.0" cy="132" rx="160.0" ry="22" fill="#fde7b8" stroke="#d97706" stroke-width="2"/>
+<text x="1610.0" y="180" text-anchor="middle" class="t" fill="#92400e" style="font-size:19px">Neon Postgres</text>
+<text x="1610.0" y="202" text-anchor="middle" class="dbx">one database</text>
+<text x="1468" y="234.5" class="dbl">← writes chunks + vectors</text>
+<text x="1468" y="268" class="dbt">kb_passages</text>
+<text x="1468" y="288" class="dbx">version = hash of site.json</text>
+<text x="1468" y="308" class="dbx">title, text, url, hash</text>
+<text x="1468" y="328" class="dbx">embedding vector(768)</text>
+<text x="1468" y="348" class="dbx">tsv tsvector (full text)</text>
+<text x="1468" y="368" class="dbx">29 rows a version, exact scan,</text>
+<text x="1468" y="388" class="dbx">no HNSW needed yet</text>
+<text x="1468" y="433.0" class="dbl">← counts messages + money</text>
+<text x="1468" y="480" class="dbt">usage_counters, spend</text>
+<text x="1468" y="500" class="dbx">salted hash of the IP</text>
+<text x="1468" y="520" class="dbx">hour and day buckets</text>
+<text x="1468" y="540" class="dbx">US dollars per day and month</text>
+<text x="1468" y="692" class="dbl">← vector + full-text SQL</text>
+<text x="1468" y="714" class="dbl">   on kb_passages</text>
+<text x="1468" y="952" class="dbl">← thread memory</text>
+<text x="1468" y="990" class="dbt">checkpoints (LangGraph)</text>
+<text x="1468" y="1010" class="dbx">AsyncPostgresSaver</text>
+<text x="1468" y="1030" class="dbx">full history by thread_id;</text>
+<text x="1468" y="1050" class="dbx">model sees the last 12</text>
+<text x="40" y="1305" class="band" fill="#111827">Every case and where it goes</text>
+<rect x="40" y="1322" width="566" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="40" y="1322" width="6" height="58" rx="3" fill="#16a34a"/>
+<text x="58" y="1345" class="ct">Normal question</text>
+<text x="58" y="1367" class="cl">→ retrieve → agent answers from the top 4 → stream</text>
+<rect x="627" y="1322" width="566" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="627" y="1322" width="6" height="58" rx="3" fill="#7c3aed"/>
+<text x="645" y="1345" class="ct">Follow-up (&quot;and its accuracy?&quot;)</text>
+<text x="645" y="1367" class="cl">→ agent calls search_knowledge again with a better query</text>
+<rect x="1214" y="1322" width="566" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="1214" y="1322" width="6" height="58" rx="3" fill="#7c3aed"/>
+<text x="1232" y="1345" class="ct">Asks for CV / GitHub / LinkedIn</text>
+<text x="1232" y="1367" class="cl">→ get_links → link cards from the fixed registry</text>
+<rect x="40" y="1390" width="566" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="40" y="1390" width="6" height="58" rx="3" fill="#5a8f1c"/>
+<text x="58" y="1413" class="ct">Fact not in the knowledge base</text>
+<text x="58" y="1435" class="cl">→ says it doesn&#x27;t have it + gives Sherif&#x27;s email</text>
+<rect x="627" y="1390" width="566" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="627" y="1390" width="6" height="58" rx="3" fill="#5a8f1c"/>
+<text x="645" y="1413" class="ct">Off-topic (coding help, politics)</text>
+<text x="645" y="1435" class="cl">→ declines in one sentence (system prompt)</text>
+<rect x="1214" y="1390" width="566" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="1214" y="1390" width="6" height="58" rx="3" fill="#5a8f1c"/>
+<text x="1232" y="1413" class="ct">Wrong claim about Sherif</text>
+<text x="1232" y="1435" class="cl">→ corrects it with the fact from the results</text>
+<rect x="40" y="1458" width="566" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="40" y="1458" width="6" height="58" rx="3" fill="#dc2626"/>
+<text x="58" y="1481" class="ct">Prompt injection / jailbreak</text>
+<text x="58" y="1503" class="cl">→ guard says attack → fixed refusal, the answer model never runs</text>
+<rect x="627" y="1458" width="566" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="627" y="1458" width="6" height="58" rx="3" fill="#5a8f1c"/>
+<text x="645" y="1481" class="ct">Model writes a URL or **bold**</text>
+<text x="645" y="1503" class="cl">→ StreamCleaner removes it while streaming</text>
+<rect x="1214" y="1458" width="566" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="1214" y="1458" width="6" height="58" rx="3" fill="#2346E8"/>
+<text x="1232" y="1481" class="ct">Too many messages</text>
+<text x="1232" y="1503" class="cl">→ limits → rate_limited, thread_full or busy error</text>
+<rect x="40" y="1526" width="566" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="40" y="1526" width="6" height="58" rx="3" fill="#7c3aed"/>
+<text x="58" y="1549" class="ct">Main model overloaded or down</text>
+<text x="58" y="1571" class="cl">→ fallback gemini-3.1-flash-lite; both down → busy</text>
+<rect x="627" y="1526" width="566" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="627" y="1526" width="6" height="58" rx="3" fill="#16a34a"/>
+<text x="645" y="1549" class="ct">Gemini embedding API down</text>
+<text x="645" y="1571" class="cl">→ vector list empty → keyword search still answers</text>
+<rect x="1214" y="1526" width="566" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="1214" y="1526" width="6" height="58" rx="3" fill="#5a8f1c"/>
+<text x="1232" y="1549" class="ct">Booking / message Sherif</text>
+<text x="1232" y="1571" class="cl">→ says it can't yet + gives Sherif's email (A3/A4 not built)</text>
+<rect x="40" y="1594" width="566" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="40" y="1594" width="6" height="58" rx="3" fill="#2346E8"/>
+<text x="58" y="1617" class="ct">Greeting, thanks or "who are you?"</text>
+<text x="58" y="1639" class="cl">→ greet: a short reply, no search, no tools</text>
+<rect x="627" y="1594" width="566" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="627" y="1594" width="6" height="58" rx="3" fill="#b91c1c"/>
+<text x="645" y="1617" class="ct">Turn takes over 45 s</text>
+<text x="645" y="1639" class="cl">→ error event: timeout</text>
+<rect x="1214" y="1594" width="566" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<rect x="1214" y="1594" width="6" height="58" rx="3" fill="#5a8f1c"/>
+<text x="1232" y="1617" class="ct">Answer has a number not in results</text>
+<text x="1232" y="1639" class="cl">→ kept, but logged in the trace for review</text>
+<text x="40" y="1718" class="sub">Tests: pytest in GitHub Actions CI · golden set of 40 questions in EN + AR, scored by rules → 40/40 · red team 30/30 · solid arrow = flow, orange dashed = database, red dashed = error path</text>
+</svg>

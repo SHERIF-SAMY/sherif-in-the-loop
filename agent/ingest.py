@@ -1,4 +1,7 @@
-"""Index agent/knowledge/site.json into Neon. Only new or changed chunks are embedded.
+"""Index agent/knowledge/site.json into Neon, as its own version. Only new text is embedded.
+
+The live site keeps reading its own version, so this is safe to run from a branch. Run it
+before the branch is merged: the merged deployment looks for this exact version.
 
 Usage (needs DATABASE_URL and GEMINI_API_KEY):
     python ingest.py
@@ -28,12 +31,12 @@ async def main() -> int:
     await AsyncPostgresSaver(p).setup()  # conversation state tables (idempotent)
 
     chunks = kb.chunks()
-    existing = await store.hashes()
-    changed = [c for c in chunks if existing.get(c.id) != c.hash]
-    if changed:
-        await store.upsert(changed, await GeminiEmbedder().embed_documents(changed))
-    removed = await store.delete_except([c.id for c in chunks])
-    print(f"chunks: {len(chunks)}, embedded: {len(changed)}, unchanged: {len(chunks) - len(changed)}, removed: {removed}")
+    known = await store.embeddings()
+    new = [c for c in chunks if c.hash not in known]
+    if new:
+        known |= {c.hash: e for c, e in zip(new, await GeminiEmbedder().embed_documents(new), strict=True)}
+    await store.write(chunks, [known[c.hash] for c in chunks])
+    print(f"version {store.version}: {len(chunks)} passages, {len(new)} embedded, {len(chunks) - len(new)} reused")
     await p.close()
     return 0
 

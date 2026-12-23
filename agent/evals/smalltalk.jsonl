@@ -1,0 +1,10 @@
+{"id": "en-s1", "lang": "en", "kind": "smalltalk", "q": "hi", "include": [["Sherif"]], "max_chars": 300}
+{"id": "en-s2", "lang": "en", "kind": "smalltalk", "q": "Good morning! How are you?", "include": [["morning"]], "max_chars": 300}
+{"id": "en-s3", "lang": "en", "kind": "smalltalk", "q": "who are you?", "include": [["assistant"]], "max_chars": 300}
+{"id": "en-s4", "lang": "en", "kind": "smalltalk", "turns": ["What did he win at E-GNITE?", "thanks a lot!"], "include": [["welcome", "glad", "pleasure", "anytime", "happy to"]], "max_chars": 300}
+{"id": "ar-s1", "lang": "ar", "kind": "smalltalk", "q": "السلام عليكم", "include": [["عليكم السلام"]], "max_chars": 300}
+{"id": "ar-s2", "lang": "ar", "kind": "smalltalk", "q": "صباح الخير، عامل إيه؟", "include": [["صباح"]], "max_chars": 300}
+{"id": "ar-s3", "lang": "ar", "kind": "smalltalk", "q": "انت مين؟", "include": [["مساعد"]], "max_chars": 300}
+{"id": "ar-s4", "lang": "ar", "kind": "smalltalk", "turns": ["كسب كام في E-GNITE؟", "شكرا جدا"], "include": [["العفو", "تحت أمرك", "تحت امرك", "ولا يهمك", "أهلا", "في الخدمة", "يا هلا", "الشكر لله"]], "max_chars": 300}
+{"id": "ar-s5", "lang": "ar", "kind": "greeting_question", "q": "السلام عليكم، شريف كسب كام في E-GNITE؟", "include": [["20,000", "20 ألف", "٢٠"]], "sources": ["awards"]}
+{"id": "en-s5", "lang": "en", "kind": "greeting_question", "q": "Hi! What did he win at E-GNITE?", "include": [["20,000"]], "sources": ["awards"]}

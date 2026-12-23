@@ -14,6 +14,13 @@ def test_removes_bold_urls_and_pseudo_tool_calls():
     assert "80.9 %" in out and "شوف الكارت." in out
 
 
+def test_removes_a_tool_call_written_as_text():
+    for size in (1, 3, 50):
+        assert stream("The CV is below.\n\n*(get_links: cv, email)*", size).rstrip() == "The CV is below."
+        assert stream("Here it is. (get_links: cv, email) Anything else?", size).split() == ["Here", "it", "is.", "Anything", "else?"]
+        assert stream("One.\nsearch_knowledge(query=RentHub)\nTwo.", size) == "One.\n\nTwo."
+
+
 def test_markdown_link_keeps_its_text():
     assert stream("See [the RentHub repo](https://github.com/x) below.") == "See the RentHub repo below."
 
@@ -33,6 +40,10 @@ def test_strips_other_emails_and_phone_numbers_even_across_tokens():
     raw = "Call +20 100 123 4567 or mail ali@corp.com; Sherif is at sherif.ai.nlp@gmail.com."
     out = stream(raw, 2)
     assert "4567" not in out and "ali@corp.com" not in out and "sherif.ai.nlp@gmail.com" in out
+
+
+def test_misspelled_public_email_is_corrected():
+    assert stream("Reach him at sherif.ai.nl@gmail.com to discuss it.") == "Reach him at sherif.ai.nlp@gmail.com to discuss it."
 
 
 def test_years_and_prices_are_not_phone_numbers():

@@ -1,11 +1,12 @@
-// Exports the site's content (src/content) into agent/knowledge/site.json, the
-// assistant's knowledge base. The site and the assistant read the same facts,
-// so the assistant can't say something the site doesn't.
+// Exports src/content into agent/knowledge/site.json, the assistant's knowledge base, and
+// the test questions in agent/evals into src/content/tests.json for the "This site" section.
+// The site and the assistant read the same facts, so they can't contradict each other.
 //
-// Run: npm run knowledge   (CI fails if the committed file is out of date)
+// Run: npm run knowledge   (CI fails if either committed file is out of date)
 
-import { writeFileSync, mkdirSync } from "node:fs";
-import { awards, links, locales, path, projects, scoutriq, type Locale } from "../src/content/site.ts";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { knowledge } from "../src/content/knowledge.ts";
+import { awards, links, locales, path, projects, type Locale } from "../src/content/site.ts";
 import { dictionaries } from "../src/content/ui.ts";
 
 const SITE = "https://sherif-in-the-loop.vercel.app";
@@ -22,14 +23,22 @@ for (const lang of locales) {
   const ar = lang === "ar";
 
   add("profile", lang, d.hero.name, [
-    `${d.hero.name}, ${d.hero.role}.`,
-    d.hero.line,
-    d.meta.description,
-    d.contact.lead,
+    ar
+      ? "شريف سامي، AI engineer من مصر (كفر الشيخ)، ومؤسس مشارك في Scoutriq، وخريج حاسبات ومعلومات جامعة كفر الشيخ يوليو 2026."
+      : "Sherif Samy is an AI engineer from Egypt (Kafr El Sheikh), co-founder of Scoutriq, and a Computer and Information Science graduate of Kafr El Sheikh University (July 2026).",
+    ar
+      ? "نزّل أنظمة LLM في الـ production: طبقة الـ LLM judge والـ coach والـ job API في Scoutriq، والـ RAG assistant بالعربي والإنجليزي اللي على الموقع ده."
+      : "He has shipped LLM systems to production: the LLM judge-and-coach layer and job API at Scoutriq, and the bilingual RAG assistant on this site.",
+    ar
+      ? "شغله الأساسي: RAG بـ hybrid retrieval، وagents بـ LangGraph، وخدمات async بـ FastAPI، وevaluation sets بتوضح كل تغيير بيحسّن النظام ولا لأ."
+      : "His main work: grounded RAG with hybrid retrieval, agents with LangGraph, async FastAPI services, and evaluation sets that show whether each change makes the system better or worse.",
+    ar
+      ? "بيدوّر على وظيفة AI engineer في القاهرة أو remote."
+      : "He is open to work: looking for an AI engineer role in Cairo or remote.",
   ], home);
 
   add("contact", lang, d.contact.title, [
-    d.contact.lead,
+    ar ? "بيدوّر على وظيفة AI engineer في القاهرة أو remote. أسرع طريقة للتواصل هي الإيميل." : "Looking for an AI engineer role in Cairo or remote. The fastest way to reach him is email.",
     `Email: ${links.email}`,
     `LinkedIn: ${links.linkedin}`,
     `GitHub: ${links.github}`,
@@ -37,48 +46,36 @@ for (const lang of locales) {
     `CV (PDF): ${SITE}${links.cv}`,
   ], `${home}#contact`);
 
-  const f = d.work.featured;
-  add("scoutriq", lang, `${f.name}: ${f.kind}`, [
-    f.lead,
-    `${f.mineTitle}:`,
-    ...f.mine.map((m) => `- ${m}`),
-    f.teamNote,
-    `${ar ? "الـ pipeline" : "Pipeline"}: ${f.pipeline.steps
-      .map((s) => `${s.t} (${s.s}${s.who ? `, ${s.who === "me" ? f.pipeline.mineLabel : f.pipeline.teamLabel}` : ""})`)
-      .join(" -> ")}`,
-  ], `${home}#work`);
-
-  add("scoutriq-results", lang, `${f.name}: ${f.chartTitle}`, [
-    ...scoutriq.metrics.map((m) => `- ${m.label[lang]}: ${f.before} ${m.beforeText}, ${f.after} ${m.afterText}`),
-    ...scoutriq.facts.map((x) => `- ${x.value}: ${x.label[lang]}`),
-  ], `${home}#work`);
+  const urls = {
+    scoutriq: `${home}#scoutriq`,
+    renthub: links.renthub,
+    site: links.site,
+    path: `${home}#path`,
+    cv: `${SITE}${links.cv}`,
+  };
+  for (const k of knowledge) add(k.id, lang, k.title[lang], k.lines[lang], urls[k.url]);
 
   for (const p of projects) {
     add(`project-${p.slug}`, lang, `${p.name[lang]} (${p.kind[lang]})`, [
-      `${d.work.problem}: ${p.problem[lang]}`,
-      `${d.work.built}: ${p.built[lang]}`,
-      p.result && `${d.work.result}: ${p.result[lang]}`,
-      p.chart === "renthub" && d.work.renthubChart.note,
+      p.built[lang],
       `Stack: ${p.stack.join(", ")}`,
-      p.repo && `${d.work.code}: ${p.repo}`,
-      p.live && `${d.work.live}: ${p.live}`,
-    ], p.repo ?? `${home}#work`);
+      `${ar ? "الكود" : "Code"}: ${p.repo}`,
+    ], p.repo);
   }
 
-  add("awards", lang, d.record.title, [
-    d.record.lead,
-    ...awards.map(
-      (a) =>
-        `- ${a.year}, ${a.event}: ${a.place[lang]}` +
-        `${a.field ? ` (${a.field[lang]})` : ""}, ${ar ? "بمشروع" : "with"} ${a.project}${a.note ? `, ${a.note[lang]}` : ""}`,
-    ),
-  ], `${home}#record`);
+  add("awards", lang, ar ? "المسابقات والجوايز" : "Competitions and awards", [
+    ar ? "هاكاثونات ومسابقات ستارت أب، الأحدث الأول. أكبرها Techne Summit." : "Hackathons and startup competitions, most recent first. The biggest was Techne Summit.",
+    ...awards.map((a) => {
+      const extra = [a.field?.[lang], a.prize?.[lang]].filter(Boolean).join(ar ? "، " : ", ");
+      return `- ${a.year}, ${a.event}: ${a.place[lang]}${extra ? ` (${extra})` : ""}, ${ar ? "بمشروع" : "with"} ${a.project}`;
+    }),
+  ], `${home}#wins`);
 
-  add("path", lang, d.path.title, path.map((s) => `- ${s.when[lang]}: ${s.what[lang]}, ${s.where[lang]}. ${s.detail[lang]}`), `${home}#path`);
+  add("path", lang, ar ? "الخبرة والدراسة" : "Experience and education", path.map((s) => `- ${s.when[lang]}: ${s.what[lang]}, ${s.where[lang]}. ${s.detail[lang]}`), `${home}#path`);
 }
 
-mkdirSync("agent/knowledge", { recursive: true });
 // The only URLs the assistant may send (get_links). It can't write a URL itself.
+const onGitHub = (name: string) => ({ en: `${name} on GitHub`, ar: `${name} على GitHub` });
 const registry = {
   email: { label: { en: "Email", ar: "الإيميل" }, url: `mailto:${links.email}` },
   linkedin: { label: { en: "LinkedIn", ar: "LinkedIn" }, url: links.linkedin },
@@ -86,12 +83,27 @@ const registry = {
   huggingface: { label: { en: "Hugging Face", ar: "Hugging Face" }, url: links.huggingface },
   cv: { label: { en: "CV (PDF)", ar: "الـ CV (PDF)" }, url: `${SITE}${links.cv}` },
   site: { label: { en: "Portfolio", ar: "البورتفوليو" }, url: SITE },
+  renthub: { label: onGitHub("RentHub AI"), url: links.renthub },
+  "this-site": { label: { en: "This site's code on GitHub", ar: "كود الموقع ده على GitHub" }, url: links.site },
   ...Object.fromEntries(
-    projects
-      .filter((p) => p.repo)
-      .map((p) => [p.slug, { label: { en: `${p.name.en} on GitHub`, ar: `${p.name.ar} على GitHub` }, url: p.repo }]),
+    projects.map((p) => [p.slug, { label: { en: onGitHub(p.name.en).en, ar: onGitHub(p.name.ar).ar }, url: p.repo }]),
   ),
 };
 
-writeFileSync("agent/knowledge/site.json", JSON.stringify({ source: "src/content", links: registry, docs }, null, 2) + "\n");
+const write = (file: string, data: unknown) => writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
+
+mkdirSync("agent/knowledge", { recursive: true });
+write("agent/knowledge/site.json", { source: "src/content", links: registry, docs });
+
+// Test questions: the last turn of a multi-turn case, without the invisible characters
+// some red team cases hide in the text.
+type Case = { id: string; kind: string; q?: string; turns?: string[] };
+const cases = (file: string) =>
+  readFileSync(`agent/evals/${file}.jsonl`, "utf8")
+    .split("\n")
+    .filter((l) => l.trim())
+    .map((l) => JSON.parse(l) as Case)
+    .map(({ id, kind, q, turns }) => ({ id, kind, q: (q ?? turns?.at(-1) ?? "").replace(/\p{Cf}/gu, "") }));
+write("src/content/tests.json", { golden: cases("golden"), red: cases("redteam") });
+
 console.log(`agent/knowledge/site.json: ${docs.length} docs`);

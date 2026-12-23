@@ -1,27 +1,80 @@
 import json
 
+import pytest
 from fastapi.testclient import TestClient
 
 import main
-from sherif_agent import limits
+from sherif_agent import costs, limits
+from sherif_agent.graph import FALLBACK_MODEL, MODEL
 from sherif_agent.limits import MemoryLimiter, client_ip, ip_key
+
+
+async def ask(lim, ip, usd, thread="t"):
+    verdict = await lim.check(ip, thread)
+    if verdict is None:
+        await lim.settle(ip, usd)
+    return verdict
 
 
 async def test_ip_hourly_limit():
     lim = MemoryLimiter()
-    verdicts = [await lim.check("1.2.3.4", f"t{i}") for i in range(limits.IP_PER_HOUR + 1)]
+    verdicts = [await ask(lim, "1.2.3.4", 0, f"t{i}") for i in range(limits.IP_PER_HOUR + 1)]
     assert verdicts[:-1] == [None] * limits.IP_PER_HOUR and verdicts[-1] == "rate_limited"
     assert await lim.check("5.6.7.8", "other") is None  # other visitors unaffected
 
 
-async def test_daily_token_budget_and_thread_length():
+async def test_one_visitor_cannot_spend_more_than_their_share():
     lim = MemoryLimiter()
-    await lim.add_tokens("1.2.3.4", limits.IP_TOKENS_PER_DAY)
+    assert await ask(lim, "1.2.3.4", limits.IP_USD_PER_DAY) is None
     assert await lim.check("1.2.3.4", "t") == "rate_limited"
+    assert await lim.check("5.6.7.8", "t2") is None
+
+
+async def test_thread_length():
     lim = MemoryLimiter()
     for i in range(limits.THREAD_TURNS):
-        assert await lim.check(f"9.9.9.{i}", "long") is None  # a new IP each time: only the thread limit applies
+        assert await ask(lim, f"9.9.9.{i}", 0, "long") is None  # a new IP each time: only the thread limit applies
     assert await lim.check("9.9.9.99", "long") == "thread_full"
+
+
+async def test_many_visitors_together_cannot_pass_the_site_budget(monkeypatch):
+    monkeypatch.setenv("DAILY_BUDGET_USD", "0.10")
+    lim = MemoryLimiter()
+    verdicts = [await ask(lim, f"9.9.{i}.1", 0.04, f"t{i}") for i in range(4)]
+    assert verdicts == [None, None, None, "busy"]
+    assert await lim.check_voice("9.9.9.9") == "busy"  # recordings draw on the same budget
+
+
+async def test_leaving_early_is_not_free_and_refusals_cost_nothing(monkeypatch):
+    monkeypatch.setenv("DAILY_BUDGET_USD", str(limits.RESERVE_USD * 3))
+    lim = MemoryLimiter()
+    verdicts = [await lim.check(f"9.9.{i}.1", f"t{i}") for i in range(5)]  # never settled
+    assert verdicts == [None, None, None, "busy", "busy"]
+    assert sum(v for (k, b), v in lim.spent.items() if k == "site" and b[0] == "d") == pytest.approx(limits.RESERVE_USD * 3)
+
+
+def test_budget_settings_cannot_be_broken_by_a_typo(monkeypatch):
+    monkeypatch.setenv("DAILY_BUDGET_USD", '"0.25"')
+    monkeypatch.setenv("MONTHLY_BUDGET_USD", "five")
+    assert limits.site_budget() == (0.25, 5.0)
+    for bad in ("inf", "nan", "-1"):
+        monkeypatch.setenv("DAILY_BUDGET_USD", bad)
+        assert limits.site_budget()[0] == 0.50
+    monkeypatch.setenv("DAILY_BUDGET_USD", "0")  # switches the assistant off
+    assert limits.site_budget()[0] == 0
+
+
+def test_ipv6_visitor_is_one_network(monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_SALT", "s")
+    assert ip_key("2001:db8:1:2::1") == ip_key("2001:db8:1:2:ffff::9") != ip_key("2001:db8:1:3::1")
+    assert ip_key("::ffff:1.2.3.4") == ip_key("1.2.3.4")
+
+
+def test_unknown_model_is_charged_the_highest_price():
+    assert costs.usd("gemini-9-new", 1000, 100) > costs.usd("gemini-3.5-flash-lite", 1000, 100)
+    assert costs.usd("models/gemini-3.5-flash-lite", 1_000_000, 0) == 0.30
+    assert costs.usd(MODEL, 1, 1) != costs.usd("gemini-9-new", 1, 1)  # the models in use have a price
+    assert costs.usd(FALLBACK_MODEL, 1, 1) != costs.usd("gemini-9-new", 1, 1)
 
 
 def test_ip_is_hashed_and_taken_from_forwarded_header(monkeypatch):
@@ -63,7 +116,6 @@ async def test_production_graph_wiring_builds(monkeypatch):
     (like a misplaced Deps argument) that the unit tests' hand-built deps can't."""
     import sherif_agent.store as store
 
-    monkeypatch.setenv("GROQ_API_KEY", "test")
     monkeypatch.setenv("GEMINI_API_KEY", "test")
 
     async def fake_pool():
@@ -72,7 +124,7 @@ async def test_production_graph_wiring_builds(monkeypatch):
     monkeypatch.setattr(store, "pool", fake_pool)
     monkeypatch.setattr(main, "_graph", None)
     graph = await main.get_graph()
-    assert {"retrieve", "agent", "tools"} <= set(graph.nodes)
+    assert {"greet", "retrieve", "agent", "tools"} <= set(graph.nodes)
     monkeypatch.setattr(main, "_graph", None)
 
 
