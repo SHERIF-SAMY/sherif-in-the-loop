@@ -1,0 +1,8 @@
+{"id": "en-f1", "lang": "en", "kind": "fact", "q": "How was this assistant tested?", "include": [["40"], ["30"]], "sources": ["this-site"]}
+{"id": "en-f2", "lang": "en", "kind": "fact", "q": "Which databases has he worked with?", "include": [["PostgreSQL", "Postgres"], ["SQL Server"]], "sources": ["skills"]}
+{"id": "en-f3", "lang": "en", "kind": "fact", "q": "What languages does he speak?", "include": [["Arabic"], ["English"]], "sources": ["skills"]}
+{"id": "en-f4", "lang": "en", "kind": "link", "q": "Where can I read the code of this site?", "links": ["this-site"]}
+{"id": "ar-f1", "lang": "ar", "kind": "fact", "q": "الموقع ده معمول بإيه؟", "include": [["LangGraph", "Next.js"]], "sources": ["this-site"], "exclude": ["Docker", "RunPod", "CUDA"]}
+{"id": "ar-f2", "lang": "ar", "kind": "fact", "q": "عنده شهادات إيه؟", "include": [["NVIDIA"], ["McKinsey"]], "sources": ["training"]}
+{"id": "ar-f3", "lang": "ar", "kind": "fact", "q": "أقدر أسأل المساعد ده بصوتي؟", "include": [["صوت", "تسجيل"]], "sources": ["this-site"]}
+{"id": "ar-f4", "lang": "ar", "kind": "fact", "q": "RentHub بيتأكد من إيه قبل ما يعمل الحجز؟", "include": [["متاح", "توفر", "التوافر", "متوفر"], ["المحفظة", "محفظة", "wallet"]], "sources": ["project-renthub"]}

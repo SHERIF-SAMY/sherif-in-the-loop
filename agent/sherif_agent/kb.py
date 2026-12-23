@@ -38,6 +38,12 @@ def load(path: Path = KNOWLEDGE_FILE) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def version(data: dict | None = None) -> str:
+    """Identifies this exact knowledge text, so a deployment reads the index built from it."""
+    docs = json.dumps((data or load())["docs"], ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(docs.encode()).hexdigest()[:12]
+
+
 def split(text: str, max_chars: int = MAX_CHARS) -> list[str]:
     """Split on line boundaries so no piece exceeds max_chars (a single long line is cut hard)."""
     pieces: list[str] = []

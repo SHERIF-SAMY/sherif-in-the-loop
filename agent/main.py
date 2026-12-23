@@ -7,8 +7,12 @@ POST /api/agent streams Server-Sent Events to the chat widget. Event contract
   step   {"tool", "arg", "ms"}                 a tool the agent used
   links  {"items": [{"topic","label","url"}]}  official links to show as cards
   token  {"t"}                                 a piece of the answer text
-  done   {"ms", "sources"}                     last event on success
+  done   {"ms", "sources", "cited"?}           last event on success; "cited" is the document
+                                               the answer came from, when there is one
   error  {"code", "message"}                   last event on failure
+
+POST /api/agent/transcribe takes a recording as the raw body (Content-Type audio/*) and
+returns {"text"}, or {"code"} with an error status. The browser then asks it as usual.
 
 If the agent's keys are missing (GROQ_API_KEY, GEMINI_API_KEY, and DATABASE_URL or
 DATABASE_URL_UNPOOLED from the Vercel Neon integration), the
@@ -27,12 +31,12 @@ from collections.abc import AsyncIterator
 from typing import Literal
 
 from fastapi import FastAPI, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
 from sherif_agent.guard import sanitize
 
-VERSION = "0.3.0-a2"
+VERSION = "0.4.0"
 PUBLIC_EMAIL = "sherif.ai.nlp@gmail.com"
 TOKEN_DELAY_S = 0.02
 TURN_TIMEOUT_S = 45
@@ -145,6 +149,9 @@ class NoLimits:
     async def check(self, ip: str, thread_id: str) -> None:
         return None
 
+    async def check_voice(self, ip: str) -> None:
+        return None
+
     async def add_tokens(self, ip: str, tokens: int) -> None:
         return None
 
@@ -158,19 +165,23 @@ LIMIT_MESSAGES = {
 async def agent_events(graph, req: ChatRequest, thread_id: str, sources: list[str], info: dict) -> AsyncIterator[str]:
     from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage, ToolMessage
 
+    from sherif_agent.cite import best_source
     from sherif_agent.clean import StreamCleaner, ungrounded_numbers
+    from sherif_agent.prompts import reply_lang
 
     cleaner = StreamCleaner()
     said: list[str] = []  # what the visitor saw
     evidence: list[str] = [req.message]  # what the answer may draw numbers from
+    passages: list[dict] = []  # search results, to work out which one the answer used
+    lang = reply_lang(req.message, req.lang)
 
     from sherif_agent import tracing
 
     config = {
-        "configurable": {"thread_id": thread_id, "lang": req.lang},
+        "configurable": {"thread_id": thread_id, "lang": lang},
         "recursion_limit": 10,
         "callbacks": tracing.callbacks(),
-        "metadata": tracing.metadata(thread_id, req.lang),
+        "metadata": tracing.metadata(thread_id, lang),
     }
     stream = graph.astream({"messages": [HumanMessage(req.message)]}, config, stream_mode=["messages", "updates"])
     async for mode, payload in stream:
@@ -196,6 +207,8 @@ async def agent_events(graph, req: ChatRequest, thread_id: str, sources: list[st
                 if not isinstance(m, ToolMessage):
                     continue
                 evidence.append(str(m.content))
+                if m.name == "search_knowledge" and str(m.content).startswith("["):
+                    passages += json.loads(m.content)
                 art = m.artifact or {}
                 yield sse("step", {"tool": m.name, "arg": art.get("arg", ""), "ms": art.get("ms", 0)})
                 if art.get("links"):
@@ -204,7 +217,12 @@ async def agent_events(graph, req: ChatRequest, thread_id: str, sources: list[st
     if text := cleaner.flush():
         said.append(text)
         yield sse("token", {"t": text})
-    if info.get("guard") != "blocked" and (bad := ungrounded_numbers("".join(said), "\n".join(evidence))):
+    if info.get("guard") == "blocked":
+        return
+    answer = "".join(said)
+    if cited := best_source(answer, passages):
+        info["cited"] = cited
+    if bad := ungrounded_numbers(answer, "\n".join(evidence)):
         info["ungrounded"] = bad
         log.warning("answer has numbers not in the search results: %s", bad)
 
@@ -260,6 +278,38 @@ async def chat(req: ChatRequest, request: Request) -> StreamingResponse:
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
     )
+
+
+@app.post("/api/agent/transcribe")
+async def transcribe(request: Request) -> JSONResponse:
+    from sherif_agent import voice
+    from sherif_agent.limits import client_ip
+
+    def error(status: int, code: str) -> JSONResponse:
+        return JSONResponse({"code": code}, status_code=status)
+
+    mime = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    if mime not in voice.FORMATS:
+        return error(415, "bad_audio")
+    audio = bytearray()
+    async for piece in request.stream():  # stop reading as soon as it is too long
+        audio += piece
+        if len(audio) > voice.MAX_BYTES:
+            return error(413, "bad_audio")
+    if not audio:
+        return error(400, "bad_audio")
+    if not agent_ready():
+        return error(503, "internal")
+
+    ip = client_ip(request.headers, request.client.host if request.client else "")
+    limiter = await get_limiter() if ip not in LOCAL_IPS else NoLimits()
+    if verdict := await limiter.check_voice(ip):
+        return error(429, verdict)
+    try:
+        text = sanitize(await voice.transcribe(bytes(audio), mime))[:MAX_MESSAGE]
+    except voice.Unavailable:
+        return error(503, "internal")
+    return JSONResponse({"text": text}) if text else error(422, "no_speech")
 
 
 @app.get("/api/agent/health")

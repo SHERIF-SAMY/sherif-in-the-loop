@@ -15,6 +15,7 @@ A3 adds a confirm interrupt before any tool with a side effect.
 
 import asyncio
 import json
+import os
 import time
 import uuid
 from dataclasses import dataclass
@@ -33,7 +34,7 @@ from .guard import REFUSAL, Guard, blocked
 from .prompts import LANGUAGE, SYSTEM
 from .retrieval import Embedder, Store, hybrid_search
 
-MODEL = "openai/gpt-oss-120b"
+MODEL = os.environ.get("AGENT_MODEL") or "openai/gpt-oss-120b"  # set AGENT_MODEL to try another one locally
 # Used when MODEL is rate-limited. On Groq's free tier each model has its own daily token
 # quota, so the fallback roughly doubles how many questions the site can answer per day.
 FALLBACK_MODEL = "openai/gpt-oss-20b"
@@ -88,7 +89,7 @@ def build_tools(deps: Deps):
     @tool(response_format="content_and_artifact")
     async def get_links(topics: list[Topic], config: RunnableConfig) -> tuple[str, dict]:  # type: ignore[valid-type]
         """Get official links to show the visitor as cards. Topics: email, linkedin, github, huggingface,
-        cv, site, or a project slug (renthub, fine-tuning, nl-to-sql, procurement-agents, booking-agent)."""
+        cv, site, this-site (the code of this site and its assistant), or a project (renthub, fine-tuning, nl-to-sql, procurement-agents, booking-agent)."""
         t0 = time.perf_counter()
         found = link_registry.get_links(list(topics), _lang(config))
         content = json.dumps([{"topic": x["topic"], "label": x["label"]} for x in found], ensure_ascii=False)

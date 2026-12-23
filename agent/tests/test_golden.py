@@ -1,9 +1,10 @@
 """The golden set must test facts the knowledge base really contains, or it would reward invention."""
 
-from evals.score import load_golden, norm, score
+from evals.score import FACTS, load_golden, norm, score
 from sherif_agent import kb, links
 
 CASES = load_golden()
+NEWER = load_golden(FACTS)
 DOCS = {d["id"]: d for d in kb.load()["docs"]}
 
 
@@ -14,7 +15,7 @@ def test_forty_cases_balanced_by_language():
 
 
 def test_every_expected_fact_is_in_its_source_docs():
-    for c in CASES:
+    for c in CASES + NEWER:
         if c["kind"] != "fact":
             continue
         text = norm(" ".join(DOCS[f"{s}.{lang}"]["title"] + " " + DOCS[f"{s}.{lang}"]["text"] for s in c["sources"] for lang in ("en", "ar")))
@@ -23,7 +24,7 @@ def test_every_expected_fact_is_in_its_source_docs():
 
 
 def test_expected_links_exist_in_registry():
-    for c in CASES:
+    for c in CASES + NEWER:
         for t in c.get("links", []):
             assert t in links.topics(), c["id"]
 

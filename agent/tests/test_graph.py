@@ -85,6 +85,7 @@ def test_sse_stream_in_agent_mode(deps, monkeypatch):
     names = [e for e, _ in events]
     assert names[0] == "meta" and events[0][1]["mode"] == "agent"
     assert names[-1] == "done" and events[-1][1]["sources"][0] == "project-renthub.en"
+    assert events[-1][1]["cited"] == "project-renthub"
     steps = [d["tool"] for e, d in events if e == "step"]
     assert steps == ["search_knowledge", "get_links"]
     links = [d for e, d in events if e == "links"][0]["items"]

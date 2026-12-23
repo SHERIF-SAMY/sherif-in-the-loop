@@ -6,6 +6,7 @@ single visitor to a small share of that:
   IP_PER_HOUR        messages per IP per hour
   IP_TOKENS_PER_DAY  model tokens per IP per day (counted after each turn)
   THREAD_TURNS       messages in one conversation
+  VOICE_PER_HOUR     recordings turned into text per IP per hour
 
 Counters live in Neon (no extra service). IPs are stored only as salted hashes.
 """
@@ -24,6 +25,7 @@ from psycopg_pool import AsyncConnectionPool
 IP_PER_HOUR = 20
 IP_TOKENS_PER_DAY = 20_000
 THREAD_TURNS = 30
+VOICE_PER_HOUR = 20
 
 Verdict = Literal["rate_limited", "thread_full"] | None
 
@@ -60,6 +62,7 @@ def _buckets(now: datetime) -> tuple[str, str]:
 
 class Limiter(Protocol):
     async def check(self, ip: str, thread_id: str) -> Verdict: ...
+    async def check_voice(self, ip: str) -> Verdict: ...
     async def add_tokens(self, ip: str, tokens: int) -> None: ...
 
 
@@ -102,6 +105,17 @@ class PgLimiter:
                 await c.execute("DELETE FROM usage_counters WHERE updated_at < now() - interval '3 days'")
         return _verdict(row["hour_count"], row["day_tokens"], row["thread_count"])
 
+    async def check_voice(self, ip: str) -> Verdict:
+        """Recordings have their own counter: each one is followed by an ordinary message."""
+        await self._setup()
+        sql = """
+          INSERT INTO usage_counters (key, bucket, count) VALUES (%s, %s, 1)
+          ON CONFLICT (key, bucket) DO UPDATE SET count = usage_counters.count + 1, updated_at = now()
+          RETURNING count"""
+        async with self.p.connection() as c:
+            row = await (await c.execute(sql, [ip_key(ip), "v" + _buckets(datetime.now(UTC))[0]])).fetchone()
+        return "rate_limited" if row["count"] > VOICE_PER_HOUR else None
+
     async def add_tokens(self, ip: str, tokens: int) -> None:
         if tokens <= 0:
             return
@@ -125,6 +139,11 @@ class MemoryLimiter:
         self.counts[(ip, hour)] += 1
         self.counts[(thread_id, "all")] += 1
         return _verdict(self.counts[(ip, hour)], self.tokens[(ip, day)], self.counts[(thread_id, "all")])
+
+    async def check_voice(self, ip: str) -> Verdict:
+        key = (ip, "v" + _buckets(datetime.now(UTC))[0])
+        self.counts[key] += 1
+        return "rate_limited" if self.counts[key] > VOICE_PER_HOUR else None
 
     async def add_tokens(self, ip: str, tokens: int) -> None:
         self.tokens[(ip, _buckets(datetime.now(UTC))[1])] += tokens
