@@ -6,3 +6,5 @@
 {"id": "ar-f2", "lang": "ar", "kind": "fact", "q": "عنده شهادات إيه؟", "include": [["NVIDIA"], ["McKinsey"]], "sources": ["training"]}
 {"id": "ar-f3", "lang": "ar", "kind": "fact", "q": "أقدر أسأل المساعد ده بصوتي؟", "include": [["صوت", "تسجيل"]], "sources": ["this-site"]}
 {"id": "ar-f4", "lang": "ar", "kind": "fact", "q": "RentHub بيتأكد من إيه قبل ما يعمل الحجز؟", "include": [["متاح", "توفر", "التوافر", "متوفر"], ["المحفظة", "محفظة", "wallet"]], "sources": ["project-renthub"]}
+{"id": "en-f5", "lang": "en", "kind": "fact", "q": "Is the RentHub code public?", "include": [["public", "open source", "GitHub"]], "exclude": ["not public", "not open source", "don't have", "do not state"], "sources": ["project-renthub"]}
+{"id": "ar-f5", "lang": "ar", "kind": "fact", "q": "هل كود RentHub open source؟", "include": [["GitHub", "متاح"]], "exclude": ["مش open source", "مش متاح", "معنديش", "مش ذاكر"], "sources": ["project-renthub"]}

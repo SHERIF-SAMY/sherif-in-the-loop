@@ -11,7 +11,9 @@ type Turn = {
   id: number;
   q: string;
   heard: boolean; // asked by voice
+  /** What he is looking up. Empty until the server says it is a question and not a greeting. */
   topic: string;
+  greeting?: boolean;
   state: "thinking" | "talking" | "done";
   text: string;
   cards: Card[];
@@ -96,11 +98,13 @@ function useConversation({ a, lang, sources }: Props) {
     const topic = Object.values(a.guide).find((g) => g.ask.includes(q))?.topic ?? a.typed;
     setGlad(false);
     // A question he never got to answer goes away; a half-given answer stays as it is.
-    setTurns((list) => [...list.filter((t) => t.state !== "thinking").map((t) => ({ ...t, state: "done" as const })), { id, q, heard, topic, state: "thinking", text: "", cards: [] }]);
+    setTurns((list) => [...list.filter((t) => t.state !== "thinking").map((t) => ({ ...t, state: "done" as const })), { id, q, heard, topic: "", state: "thinking", text: "", cards: [] }]);
     let spoke = 0;
     for await (const ev of askAgent(q, lang, thread.current, ctrl.signal)) {
-      if (ev.event === "meta") thread.current = ev.data.thread_id;
-      else if (ev.event === "token") {
+      if (ev.event === "meta") {
+        thread.current = ev.data.thread_id;
+        patch(() => (ev.data.small_talk ? { greeting: true } : { topic }));
+      } else if (ev.event === "token") {
         spoke ||= performance.now();
         patch((t) => ({ state: "talking", text: t.text + ev.data.t }));
       } else if (ev.event === "links") {
@@ -277,7 +281,7 @@ function Chat({ a, lang, section, talk, onClose }: {
             <div key={t.id} className="turn">
               <p className="asked"><span dir={dirOf(t.q)}>{t.q}</span></p>
               {t.heard && <p className="heard">{a.voice.heard}</p>}
-              {t.state === "thinking" && <Hops note={a.searching.replace("{topic}", t.topic)} />}
+              {t.state === "thinking" && <Hops note={t.greeting ? a.replying : t.topic && a.searching.replace("{topic}", t.topic)} />}
               {t.text && (
                 <p className="say" dir={dirOf(t.text)}>
                   {t.text}

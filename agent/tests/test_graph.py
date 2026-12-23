@@ -3,6 +3,7 @@ import json
 
 import pytest
 from fastapi.testclient import TestClient
+from langchain_core.exceptions import ModelRateLimitError
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import InMemorySaver
@@ -122,8 +123,61 @@ async def test_every_turn_is_grounded_even_if_the_model_calls_no_tool(deps):
     assert tool_msgs[0].artifact["sources"]
 
 
-class Limited(Exception):
-    status_code = 429
+def sse_events(text):
+    return [(b.split("\n")[0][7:], json.loads(b.split("\n")[1][6:])) for b in text.strip().split("\n\n")]
+
+
+def test_greeting_is_answered_without_search_or_tools(deps, monkeypatch):
+    class NoTools(ScriptedLLM):
+        def bind_tools(self, tools, **kwargs):
+            return LimitedLLM(messages=iter([]))  # fails if the turn takes the tool route
+
+    deps.llm = NoTools(messages=iter([AIMessage("وعليكم السلام! أنا مساعد شريف.")]))
+    graph = build_graph(deps, InMemorySaver())
+    monkeypatch.setattr(main, "agent_ready", lambda: True)
+
+    async def fake_graph():
+        return graph
+
+    monkeypatch.setattr(main, "get_graph", fake_graph)
+    r = TestClient(main.app).post("/api/agent", json={"message": "السلام عليكم", "lang": "ar"})
+    events = sse_events(r.text)
+    assert events[0][1]["small_talk"] is True
+    assert [e for e, _ in events if e not in ("meta", "token")] == ["done"]  # no steps, no links
+    assert "".join(d["t"] for e, d in events if e == "token") == "وعليكم السلام! أنا مساعد شريف."
+    assert events[-1][1]["sources"] == [] and "cited" not in events[-1][1]
+
+
+async def test_thanks_after_an_answer_sends_only_what_was_said(deps):
+    seen = []
+
+    class Recorder(ScriptedLLM):
+        def _generate(self, messages, *a, **k):
+            seen.append([m.type for m in messages])
+            return super()._generate(messages, *a, **k)
+
+    deps.llm = Recorder(messages=iter([AIMessage("He won IC-ESI."), AIMessage("You're welcome!")]))
+    graph = build_graph(deps, InMemorySaver())
+    cfg = {"configurable": {"thread_id": "t9", "lang": "en"}}
+    await graph.ainvoke({"messages": [("user", "Which hackathons did he win?")]}, cfg)
+    await graph.ainvoke({"messages": [("user", "thanks!")]}, cfg)
+    assert seen[-1] == ["system", "human", "ai", "human"]
+
+
+async def test_answer_written_with_its_links_is_not_repeated(deps):
+    call = [{"name": "get_links", "args": {"topics": ["renthub"]}, "id": "c1"}]
+    answer = "RentHub's code is open source on GitHub, in the Graduation_Project_FCI repo. The link is below."
+    deps.llm = ScriptedLLM(messages=iter([AIMessage(answer, tool_calls=call), AIMessage(answer)]))
+    out = await build_graph(deps, InMemorySaver()).ainvoke({"messages": [("user", "RentHub code?")]}, {"configurable": {"thread_id": "a", "lang": "en"}})
+    assert [m.text for m in out["messages"]].count(answer) == 1 and out["messages"][-1].type == "tool"
+
+    deps.llm = ScriptedLLM(messages=iter([AIMessage("Let me get the link.", tool_calls=call), AIMessage(answer)]))  # only a lead-in
+    out = await build_graph(deps, InMemorySaver()).ainvoke({"messages": [("user", "RentHub code?")]}, {"configurable": {"thread_id": "b", "lang": "en"}})
+    assert out["messages"][-1].text == answer
+
+
+class Limited(ModelRateLimitError):
+    pass
 
 
 class LimitedLLM(ScriptedLLM):
@@ -134,12 +188,12 @@ class LimitedLLM(ScriptedLLM):
         raise Limited("quota")
 
 
-async def test_rate_limited_model_falls_back(deps):
+@pytest.mark.parametrize("message", ["Which hackathons did he win?", "hi"])
+async def test_rate_limited_model_falls_back(deps, message):
     deps.llm = LimitedLLM(messages=iter([]))
     deps.fallback = ScriptedLLM(messages=iter([AIMessage("From the fallback model.")]))
-    deps.fallback_on = (Limited,)
     graph = build_graph(deps, InMemorySaver())
-    out = await graph.ainvoke({"messages": [("user", "hi")]}, {"configurable": {"thread_id": "t3", "lang": "en"}})
+    out = await graph.ainvoke({"messages": [("user", message)]}, {"configurable": {"thread_id": "t3", "lang": "en"}})
     assert out["messages"][-1].content == "From the fallback model."
 
 

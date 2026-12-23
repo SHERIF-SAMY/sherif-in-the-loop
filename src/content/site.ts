@@ -225,7 +225,7 @@ export const path: Step[] = [
 export const evals = {
   golden: { score: "40/40", first: 36 },
   redteam: { score: "30/30", first: 26 },
-  unitTests: 57,
-  blockedByGuard: 8,
-  p95Seconds: 4,
+  unitTests: 126,
+  blockedByGuard: 15,
+  p95Seconds: 2.9,
 };

@@ -22,7 +22,7 @@ def heard(monkeypatch):
             calls.append((audio, mime))
             if isinstance(text, Exception):
                 raise text
-            return text
+            return voice.Heard(text, 0.0004)
 
         monkeypatch.setattr(voice, "transcribe", fake)
         return calls
@@ -60,6 +60,12 @@ def test_long_transcript_fits_a_question(heard):
     assert len(client.post(URL, content=b"audio", headers=WEBM).json()["text"]) <= main.MAX_MESSAGE
 
 
+def test_a_recording_is_charged_to_the_visitor(heard, memory_limiter):
+    heard("hi there")
+    client.post(URL, content=b"a", headers=WEBM)
+    assert [round(v, 6) for (key, bucket), v in memory_limiter.spent.items() if key == "site" and bucket[0] == "d"] == [0.0004]
+
+
 def test_recordings_are_limited_per_visitor(heard):
     calls = heard("hi there")
     codes = [client.post(URL, content=b"a", headers=WEBM).status_code for _ in range(limits.VOICE_PER_HOUR + 1)]
@@ -76,21 +82,22 @@ def fake_gemini(*replies):
         reply = left.pop(0)
         if isinstance(reply, Exception):
             raise reply
-        return SimpleNamespace(text=reply)
+        usage = SimpleNamespace(prompt_token_count=1000, candidates_token_count=20, thoughts_token_count=None)
+        return SimpleNamespace(text=reply, usage_metadata=usage)
 
     return SimpleNamespace(aio=SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))), asked
 
 
 async def test_second_model_steps_in():
     gemini, asked = fake_gemini(RuntimeError("quota"), '{"transcript": " Is he  open to work? "}')
-    assert await voice.transcribe(b"a", "audio/webm", gemini) == "Is he open to work?"
+    assert (await voice.transcribe(b"a", "audio/webm", gemini)).text == "Is he open to work?"
     assert asked == list(voice.MODELS)
 
 
 async def test_empty_recording_is_no_speech_not_an_outage():
     empty = errors.ClientError(400, {"error": {"message": "the file or media data is empty"}})
     gemini, asked = fake_gemini(empty)
-    assert await voice.transcribe(b"a", "audio/webm", gemini) == ""
+    assert (await voice.transcribe(b"a", "audio/webm", gemini)).text == ""
     assert len(asked) == 1
     bad_key = errors.ClientError(400, {"error": {"message": "API key not valid. Please pass a valid API key."}})
     gemini, asked = fake_gemini(bad_key)
@@ -98,7 +105,7 @@ async def test_empty_recording_is_no_speech_not_an_outage():
         await voice.transcribe(b"a", "audio/webm", gemini)
     quota = errors.ClientError(429, {"error": {"message": "quota"}})
     gemini, asked = fake_gemini(quota, '{"transcript": "hello"}')
-    assert await voice.transcribe(b"a", "audio/webm", gemini) == "hello"
+    assert (await voice.transcribe(b"a", "audio/webm", gemini)).text == "hello"
 
 
 async def test_unavailable_when_every_model_fails():

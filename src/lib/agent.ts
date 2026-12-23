@@ -6,7 +6,7 @@ export type Card = { label: string; url: string };
 export type ErrorCode = "busy" | "rate_limited" | "thread_full" | "timeout" | "internal" | "no_speech" | "offline";
 
 export type AgentEvent =
-  | { event: "meta"; data: { thread_id: string } }
+  | { event: "meta"; data: { thread_id: string; small_talk?: boolean } }
   | { event: "token"; data: { t: string } }
   | { event: "step"; data: { tool: string; arg: string; ms: number } }
   | { event: "links"; data: { items: Card[] } }

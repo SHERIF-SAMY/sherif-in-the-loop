@@ -137,7 +137,7 @@ class PgStore:
         """Every embedding already paid for, in any version, by the hash of its text."""
         async with self.p.connection() as c:
             rows = await (await c.execute("SELECT DISTINCT ON (hash) hash, embedding FROM kb_passages")).fetchall()
-        return {r["hash"]: list(r["embedding"]) for r in rows}
+        return {r["hash"]: r["embedding"].to_list() for r in rows}
 
     async def write(self, chunks: Sequence[Chunk], embeddings: Sequence[Sequence[float]]) -> None:
         """Store one complete version. Other versions stay: another deployment may be reading them."""

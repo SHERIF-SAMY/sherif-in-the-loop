@@ -15,6 +15,8 @@ HOLD_MAX = 160  # an unclosed "[" longer than this is released as is
 _MD_LINK = re.compile(r"\[([^\]\n]{1,120})\]\([^)\s]*\)?")
 _BRACKETS = re.compile(r"\[[^\]\n]{0,160}\]+")
 _URL = re.compile(r"\(?<?(?:https?://|www\.)[^\s)>]*[)>]?")
+# A tool call written out as text: "*(get_links: cv, email)*". Goes up to the closing bracket or the line's end.
+_TOOL = re.compile(r"[*_`(\[]*\b(?:get_links|search_knowledge)\b(?:[^)\n]*\)[*_`]*|[^\n]*)")
 _BOLD = re.compile(r"\*\*|__")
 _HEADING = re.compile(r"(?m)^#{1,6}\s+")
 _SPACES = re.compile(r"[ \t]{2,}")
@@ -46,11 +48,18 @@ def ungrounded_numbers(answer: str, evidence: str) -> list[str]:
     return sorted(n for n in numbers(answer) if len(n.replace(".", "")) > 1 and n not in known)
 
 
+def _email(m: re.Match[str]) -> str:
+    """Only the public address may appear. The model sometimes drops a letter from it
+    ("sherif.ai.nl@gmail.com"), so anything meant to be Sherif's becomes the real one."""
+    return PUBLIC_EMAIL if m.group(0).lower().startswith("sherif") else ""
+
+
 def clean(text: str) -> str:
     text = _MD_LINK.sub(r"\1", text)
     text = _BRACKETS.sub("", text)
+    text = _TOOL.sub("", text)
     text = _URL.sub("", text)
-    text = _EMAIL.sub(lambda m: m.group(0) if m.group(0).lower() == PUBLIC_EMAIL else "", text)
+    text = _EMAIL.sub(_email, text)
     text = _PHONE.sub("", text)
     text = _BOLD.sub("", text)
     text = _HEADING.sub("", text)
@@ -68,6 +77,8 @@ class StreamCleaner:
         # arrives over several tokens ("+20 100 ...").
         if m := _DIGIT_TAIL.search(self.buf, 0, cut):
             cut = m.start()
+        if (m := _TOOL.search(self.buf)) and "\n" not in self.buf[m.start() :]:  # wait for the end of the line
+            cut = min(cut, m.start())
         out, self.buf = self.buf[:cut], self.buf[cut:]
         return clean(out)
 

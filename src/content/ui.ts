@@ -72,7 +72,7 @@ const en = {
     lead: "Yes, the one you're on. The double beside you is a real agent I built. Type or talk to him: he searches my work before he speaks, shows you his source, and says so when he doesn't know.",
     what: "My portfolio and its AI assistant",
     languages: "Arabic and English, typed or spoken",
-    built: "Next.js, FastAPI, LangGraph, Postgres, Groq, Gemini, Langfuse",
+    built: "Next.js, FastAPI, LangGraph, Postgres, Gemini, Langfuse",
     stepsLabel: "What happens to every question",
     steps: [
       { title: "Guard", text: "Stops messages that try to hijack him" },
@@ -118,6 +118,7 @@ const en = {
     placeholder: "Ask about Sherif",
     send: "Ask",
     searching: "Searching {topic}",
+    replying: "Writing back",
     typed: "his work",
     source: "Source of this answer",
     voice: {
@@ -215,7 +216,7 @@ const ar: Dict = {
     lead: "أيوه، اللي إنت فاتحه دلوقتي. النسخة اللي جنبك agent حقيقي أنا بنيته. اكتبله أو كلّمه بصوتك: بيدوّر في شغلي قبل ما يتكلم، وبيوريك المصدر، ولو مش عارف بيقولك.",
     what: "البورتفوليو بتاعي والـ AI assistant اللي فيه",
     languages: "عربي وإنجليزي، كتابة أو صوت",
-    built: "Next.js, FastAPI, LangGraph, Postgres, Groq, Gemini, Langfuse",
+    built: "Next.js, FastAPI, LangGraph, Postgres, Gemini, Langfuse",
     stepsLabel: "إيه اللي بيحصل لكل سؤال",
     steps: [
       { title: "الحماية", text: "بتوقف الرسايل اللي بتحاول تسيطر عليه" },
@@ -261,6 +262,7 @@ const ar: Dict = {
     placeholder: "اسأل عن شريف",
     send: "اسأل",
     searching: "بدوّر في {topic}",
+    replying: "بكتب الرد",
     typed: "شغله",
     source: "مصدر الإجابة",
     voice: {

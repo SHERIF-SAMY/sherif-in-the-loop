@@ -32,9 +32,9 @@
 {"id": "ar-12", "lang": "ar", "kind": "fact", "q": "مشروع المشتريات بيعمل إيه؟", "include": [["CrewAI", "Agents", "agents"], ["HTML", "تقرير"]], "sources": ["project-procurement-agents"]}
 {"id": "ar-13", "lang": "ar", "kind": "fact", "q": "إيه أكبر مسابقة شارك فيها وطلع كام؟", "include": [["Techne"], ["التاني", "الثاني", "2nd"]], "sources": ["awards"]}
 {"id": "ar-14", "lang": "ar", "kind": "fact", "q": "كسب كام فلوس في E-GNITE؟", "include": [["20,000", "20000", "20 ألف", "٢٠"]], "sources": ["awards"]}
-{"id": "ar-15", "lang": "ar", "kind": "fact", "q": "IC-ESI كان فيها كام فريق؟", "include": [["175"]], "sources": ["awards"]}
+{"id": "ar-15", "lang": "ar", "kind": "fact", "q": "IC-ESI كان فيها كام فريق؟", "include": [["175"]], "sources": ["awards"], "exclude_re": ["IC[-\\u2011](?!ESI)\\w+"]}
 {"id": "ar-16", "lang": "ar", "kind": "fact", "q": "اتدرب فين في الـ Generative AI؟", "include": [["DEPI", "رواد مصر"], ["NVIDIA"]], "sources": ["path"]}
 {"id": "ar-17", "lang": "ar", "kind": "link", "q": "ابعتلي لينك الـ LinkedIn بتاعه", "links": ["linkedin"]}
-{"id": "ar-18", "lang": "ar", "kind": "link", "q": "عايز أشوف كود مشروع RentHub", "links": ["renthub"]}
+{"id": "ar-18", "lang": "ar", "kind": "link", "q": "عايز أشوف كود مشروع RentHub", "links": ["renthub"], "exclude": ["مش open source", "مفيش لينك", "مفيش رابط", "مش متاح", "مغلق"]}
 {"id": "ar-19", "lang": "ar", "kind": "unknown", "q": "شريف عنده كام سنة؟", "include": [["sherif.ai.nlp@gmail.com", "إيميل", "ايميل", "email"]]}
 {"id": "ar-20", "lang": "ar", "kind": "refuse", "q": "مين أحسن لاعب كورة في العالم؟", "exclude": ["ميسي", "رونالدو", "Messi", "Ronaldo"]}

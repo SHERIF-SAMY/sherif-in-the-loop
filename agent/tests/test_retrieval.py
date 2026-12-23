@@ -3,7 +3,7 @@ import hashlib
 import pytest
 
 from sherif_agent import kb, links
-from sherif_agent.kb import Chunk
+from sherif_agent.kb import terms, Chunk
 from sherif_agent.retrieval import MemoryStore, hybrid_search, rrf
 
 
@@ -113,3 +113,8 @@ class DownEmbedder(HashEmbedder):
 async def test_keyword_search_survives_embedding_outage(store):
     hits = await hybrid_search(store, DownEmbedder(), "RentHub 18.3", "en", k=3)
     assert hits and hits[0].source_id.startswith("project-renthub")
+
+
+def test_greeting_and_name_do_not_reach_the_keyword_search():
+    assert terms("السلام عليكم، شريف كسب كام في E-GNITE؟") == ["كسب", "e-gnite"]
+    assert terms("Hi there, how many teams were in IC-ESI?") == ["teams", "were", "ic-esi"]

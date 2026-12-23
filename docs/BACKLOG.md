@@ -95,6 +95,14 @@ Labels: `agent` `eval` · Milestone: M2 · Branch: `feat/agent-guards`
 - [x] Langfuse traces, tokens per call, contact details masked (cost needs a price for gpt-oss in Langfuse; $0 on the free tier)
 - [x] Done when: the 30-case red team suite passes (30/30, 2026-12-05; golden set 40/40 on the same code, 2026-12-06)
 
+### A2.1. Gemini everywhere, spending limits, small talk
+Labels: `agent` `eval` · Milestone: M2 · Branch: `feat/agent-gemini`
+
+- [x] Answers, input guard, embeddings and voice all on Gemini (ADR-009)
+- [x] Spending limits in US dollars: per visitor a day, whole site a day and a month
+- [x] Greetings and thanks answered without a search or tools
+- [x] Done when: golden set, red team and small talk pass on Gemini (40/40, 30/30, 10/10, 2026-12-23)
+
 ### A3. Message to Sherif and email verification
 Labels: `agent` · Milestone: M2 · Branch: `feat/agent-messaging`
 
@@ -124,6 +132,6 @@ Labels: `agent` `eval` · Milestone: M3 · Branch: `feat/agent-job-match`
 Labels: `infra` · Milestone: M3 · Branch: `chore/launch`
 
 - [ ] Custom domain on Vercel
-- [ ] Production env vars set by Sherif (Groq, Google OAuth, Resend, Telegram, Neon, Langfuse)
+- [ ] Production env vars set by Sherif (Gemini, Google OAuth, Resend, Telegram, Neon, Langfuse)
 - [ ] Remove the "Preview" status from the widget
 - [ ] Launch post on LinkedIn

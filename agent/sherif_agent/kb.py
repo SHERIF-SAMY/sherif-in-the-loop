@@ -83,6 +83,10 @@ _STOP = {
     "the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "with", "is", "are", "was", "did", "does", "do",
     "he", "his", "him", "what", "which", "who", "how", "has", "have", "about", "me", "tell", "any", "it", "at",
     "في", "من", "علي", "عن", "مع", "هو", "هي", "ايه", "اي", "ازاي", "هل", "اللي", "ده", "دي", "كان", "عمل", "قبل",
+    # He is in every document, so his name ranks nothing. "كام" (how many) would match "كاميرا" and "كامل".
+    "sherif", "شريف", "كام", "many", "much",
+    # A greeting in front of a question
+    "hi", "hello", "hey", "there", "thanks", "سلام", "عليكم", "اهلا", "ازيك", "ممكن", "لو", "سمحت",
 }
 
 
