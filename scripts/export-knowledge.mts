@@ -86,7 +86,7 @@ const registry = {
   site: { label: { en: "Portfolio", ar: "البورتفوليو" }, url: SITE },
   saari: { label: { en: "Saari on GitHub", ar: "ساري على GitHub" }, url: links.saari },
   "saari-map": { label: { en: "Saari's map of the tax laws", ar: "خريطة القوانين بتاعة ساري" }, url: links.saariMap },
-  renthub: { label: onGitHub("RentHub AI"), url: links.renthub },
+  renthub: { label: onGitHub("Rental Hub"), url: links.renthub },
   "this-site": { label: { en: "This site's code on GitHub", ar: "كود الموقع ده على GitHub" }, url: links.site },
   ...Object.fromEntries(
     projects.map((p) => [p.slug, { label: { en: onGitHub(p.name.en).en, ar: onGitHub(p.name.ar).ar }, url: p.repo }]),

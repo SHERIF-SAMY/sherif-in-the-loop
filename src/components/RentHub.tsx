@@ -1,9 +1,12 @@
-import { links } from "@/content/site";
+import { caseView } from "@/content/cases";
+import { links, type Locale } from "@/content/site";
 import type { Dict } from "@/content/ui";
+import { Chats } from "./Chats";
+import { Evaluation } from "./Evaluation";
 import { Facts } from "./parts";
 import { Race } from "./Race";
 
-// The example booking from the RentHub README. The user speaks first, then they take turns.
+// The example booking from the Rental Hub README. The user speaks first, then they take turns.
 const CHAT = [
   "احجزلي الكاميرا دي",
   "من إمتى لإمتى بالظبط؟",
@@ -15,12 +18,13 @@ const CHAT = [
   "تم تسجيل طلبك. رقم الطلب: 7",
 ];
 
-export function RentHub({ d }: { d: Dict }) {
+export function RentHub({ d, lang }: { d: Dict; lang: Locale }) {
+  const c = caseView("renthub", lang);
   const r = d.renthub;
   return (
-    <section id="renthub" data-sec="renthub" className="coral">
+    <section id="renthub" data-sec="renthub" className="violet">
       <div className="in project">
-        <h2 className="title">RentHub AI</h2>
+        <h1 className="title">{c.name}</h1>
         <p className="lead">{r.lead}</p>
         <Facts items={[
           { label: d.fields.what, value: r.what },
@@ -44,6 +48,8 @@ export function RentHub({ d }: { d: Dict }) {
             </li>
           ))}
         </ul>
+        <Chats c={c} t={d.projects} />
+        <Evaluation c={c} t={d.projects} />
       </div>
     </section>
   );

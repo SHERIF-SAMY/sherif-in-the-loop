@@ -20,23 +20,7 @@ export const links = {
   saariMap: "https://sherif-samy.github.io/Saari-tax-RAG/",
 };
 
-// Scoutriq: only Sherif's own work, from his technical reports and git history (Aug-Dec 2026).
-export const scoutriqFacts: { value: string; label: L }[] = [
-  { value: "23 ms", label: { en: "Server blocked per request, was 601 ms", ar: "وقت وقوف السيرفر في كل request، كان 601 ms" } },
-  { value: "22/22", label: { en: "Feedback with the right gendered wording, was 10/22", ar: "feedback بصيغة المذكر أو المؤنث الصح، كان 10/22" } },
-  { value: "0/6", label: { en: "Camera problems blamed on the player, was 3/6", ar: "مشاكل كاميرا اتحسبت على اللاعب، كانت 3/6" } },
-  { value: "2/24", label: { en: "Answers that change between runs, was 5/22", ar: "إجابات بتتغير لما نعيد نفس الفيديو، كانت 5/22" } },
-];
-
-// Saari: from its EVALUATION.md, live version on the paid model, 2026-12-30.
-export const saariFacts: { value: string; label: L }[] = [
-  { value: "53/61", label: { en: "Answers marked fully right by a stronger model. A second run got 52", ar: "إجابات موديل أقوى حكم إنها صح بالكامل. والـ run التاني جاب 52" } },
-  { value: "8/8", label: { en: "Questions it had to decline, and did, in both runs", ar: "أسئلة كان لازم يعتذر عنها، واعتذر، في الـ run الأول والتاني" } },
-  { value: "94.3%", label: { en: "Of the articles an answer needs reach the model", ar: "من المواد اللي الإجابة محتاجاها بتوصل للموديل" } },
-  { value: "98.2%", label: { en: "Of its claims are backed by the articles it cites", ar: "من كلامه ليه سند في المواد اللي بيستشهد بيها" } },
-];
-
-// RentHub load test: 10 concurrent users, simulated LLM latency, live database.
+// Rental Hub load test: 10 concurrent users, simulated LLM latency, live database.
 export const race = { slow: 18.3, fast: 2.8, users: 10 };
 
 export type Project = {
@@ -53,7 +37,7 @@ export type Project = {
   built: L;
 };
 
-// The four smaller projects. Scoutriq, Saari, RentHub and this site have their own sections.
+// The four smaller projects. Scoutriq, Saari, Rental Hub and this site are in cases.ts.
 export const projects: Project[] = [
   {
     slug: "nl-to-sql",
@@ -202,7 +186,7 @@ export const path: Step[] = [
     when: { en: "Jul 2026", ar: "يوليو 2026" },
     what: { en: "B.Sc. Computer and Information Science", ar: "بكالوريوس حاسبات ومعلومات" },
     where: { en: "Kafr El Sheikh University", ar: "جامعة كفر الشيخ" },
-    detail: { en: "Graduated with RentHub AI as the graduation project.", ar: "اتخرج ومشروع التخرج كان RentHub AI." },
+    detail: { en: "Graduated with Rental Hub as the graduation project.", ar: "اتخرج ومشروع التخرج كان Rental Hub." },
   },
   {
     when: { en: "Jul 2024 to Nov 2026", ar: "يوليو 2024 لـ نوفمبر 2026" },
