@@ -1,15 +1,17 @@
 import Image from "next/image";
-import { scoutriqFacts, type Locale } from "@/content/site";
+import { caseView } from "@/content/cases";
+import type { Locale } from "@/content/site";
 import type { Dict } from "@/content/ui";
 import drill from "../../public/img/scoutriq-ttest-tracking.webp";
-import { Chain, Facts, Numbers } from "./parts";
+import { Evaluation } from "./Evaluation";
+import { Chain, Facts } from "./parts";
 
 export function Scoutriq({ d, lang }: { d: Dict; lang: Locale }) {
   const s = d.scoutriq;
   return (
     <section id="scoutriq" data-sec="scoutriq" className="lime">
       <div className="in project">
-        <h2 className="title">Scoutriq</h2>
+        <h1 className="title">Scoutriq</h1>
         <p className="lead">{s.lead}</p>
         <Facts items={[
           { label: d.fields.what, value: s.what },
@@ -23,7 +25,7 @@ export function Scoutriq({ d, lang }: { d: Dict; lang: Locale }) {
           <p>{s.credit}</p>
         </div>
         <Chain steps={s.steps} label={s.stepsLabel} mineLabel={s.mineLabel} />
-        <Numbers items={scoutriqFacts.map((f) => ({ value: f.value, label: f.label[lang] }))} />
+        <Evaluation c={caseView("scoutriq", lang)} t={d.projects} />
       </div>
     </section>
   );

@@ -63,3 +63,18 @@ def test_phone_number_at_end_of_sentence_is_stripped():
     assert "0000" not in stream("Call me on +20 100 000 0000. Thanks", 3)
     assert "0000" not in clean("رقمي 01000000000.")
     assert clean("It took 2.8s, then 1234567890.5 units") == "It took 2.8s, then 1234567890.5 units"
+
+
+def test_miscopied_abbreviation_is_corrected():
+    c = StreamCleaner()
+    c.evidence = "- 2025, IC-ESI, AASTMT: 1st (175 teams)\n- E-GNITE: 2nd\nWhat about AI-Powered search?"
+
+    def say(text: str) -> str:
+        return "".join(c.feed(ch) for ch in text) + c.flush()
+
+    assert say("He won IC-ATI in 2025.") == "He won IC-ESI in 2025."
+    assert say("في IC-Dates، المركز الأول") == "في IC-ESI، المركز الأول"
+    for fine in ("He won IC-ESI, then E-GNITE.", "AI-Powered E-Commerce, an LLM-Based app"):
+        assert say(fine) == fine
+    c.evidence = ""
+    assert say("IC-ATI") == "IC-ATI"  # nothing to check it against

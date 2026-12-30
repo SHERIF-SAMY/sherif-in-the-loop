@@ -26,6 +26,8 @@ type Props = {
   lang: Locale;
   /** What to show as the source of an answer, by knowledge document. */
   sources: Record<string, Card>;
+  /** The section the page opens on. */
+  start?: SectionId;
 };
 
 /** Arabic sentences here often open with an English name, which dir="auto" would lay out left to right. */
@@ -37,17 +39,17 @@ const dirOf = (text: string) => {
 const wide = () => window.matchMedia("(min-width: 1180px)").matches;
 
 /** Which page section the visitor is reading. */
-function useSection() {
-  const [section, setSection] = useState<SectionId>("top");
+function useSection(start: SectionId) {
+  const [section, setSection] = useState<SectionId>(start);
   useEffect(() => {
     let frame = 0;
     const locate = () => {
       frame = 0;
       const line = Math.min(window.innerHeight, 1000) * 0.55;
-      let at: SectionId = "top";
+      let at = start;
       for (const id of sectionIds) {
         const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= line) at = id;
+        if (el?.getClientRects().length && el.getBoundingClientRect().top <= line) at = id;
       }
       setSection(at);
     };
@@ -55,12 +57,14 @@ function useSection() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    window.addEventListener("projectchange", locate);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener("projectchange", locate);
     };
-  }, []);
+  }, [start]);
   return section;
 }
 
@@ -129,7 +133,7 @@ function useConversation({ a, lang, sources }: Props) {
 /** Sherif's double: follows the page at the side, suggests questions, and opens into a chat. */
 export function Assistant(props: Props) {
   const { a, lang } = props;
-  const section = useSection();
+  const section = useSection(props.start ?? "top");
   const talk = useConversation(props);
   const [open, setOpen] = useState(false);
   const [returning, setReturning] = useState(false); // the chat was closed, so focus goes back to the avatar

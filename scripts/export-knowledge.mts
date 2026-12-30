@@ -48,6 +48,7 @@ for (const lang of locales) {
 
   const urls = {
     scoutriq: `${home}#scoutriq`,
+    saari: links.saari,
     renthub: links.renthub,
     site: links.site,
     path: `${home}#path`,
@@ -83,7 +84,9 @@ const registry = {
   huggingface: { label: { en: "Hugging Face", ar: "Hugging Face" }, url: links.huggingface },
   cv: { label: { en: "CV (PDF)", ar: "الـ CV (PDF)" }, url: `${SITE}${links.cv}` },
   site: { label: { en: "Portfolio", ar: "البورتفوليو" }, url: SITE },
-  renthub: { label: onGitHub("RentHub AI"), url: links.renthub },
+  saari: { label: { en: "Saari on GitHub", ar: "ساري على GitHub" }, url: links.saari },
+  "saari-map": { label: { en: "Saari's map of the tax laws", ar: "خريطة القوانين بتاعة ساري" }, url: links.saariMap },
+  renthub: { label: onGitHub("Rental Hub"), url: links.renthub },
   "this-site": { label: { en: "This site's code on GitHub", ar: "كود الموقع ده على GitHub" }, url: links.site },
   ...Object.fromEntries(
     projects.map((p) => [p.slug, { label: { en: onGitHub(p.name.en).en, ar: onGitHub(p.name.ar).ar }, url: p.repo }]),

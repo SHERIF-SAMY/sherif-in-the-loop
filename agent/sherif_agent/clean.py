@@ -27,6 +27,9 @@ _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _PHONE = re.compile(r"(?<![\w.,])\+?\d(?:[ -]?\d){9,}(?![\w,]|[.]\d)")  # a period ending the sentence is fine
 _DIGIT_TAIL = re.compile(r"\+?\d[\d -]*$")
 _NUMBER = re.compile(r"\d+(?:[.,٫٬]\d+)*")
+# A two-part abbreviation such as IC-ESI, and the way the model may write it (IC-ATI, IC-Dates).
+_ABBREV = re.compile(r"(?<![\w-])([A-Z]{2,})[-\u2011]([A-Z]{2,})(?![\w-])")
+_WRITTEN = re.compile(r"(?<![\w-])([A-Z]{2,})[-\u2011]([A-Z][A-Za-z]+)(?![\w-])")
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
 
@@ -54,6 +57,21 @@ def _email(m: re.Match[str]) -> str:
     return PUBLIC_EMAIL if m.group(0).lower().startswith("sherif") else ""
 
 
+def fix_abbreviations(text: str, evidence: str) -> str:
+    """Flash-Lite sometimes miscopies the second half of a name it was just given (IC-ESI
+    became "IC-ATI" in about 1 of 5 answers). If the search results have exactly one
+    abbreviation with that first half, it is the one that was meant."""
+    known: dict[str, set[str]] = {}
+    for m in _ABBREV.finditer(evidence):
+        known.setdefault(m[1], set()).add(f"{m[1]}-{m[2]}")
+
+    def fix(m: re.Match[str]) -> str:
+        names = known.get(m[1], set())
+        return next(iter(names)) if len(names) == 1 and f"{m[1]}-{m[2]}" not in evidence else m[0]
+
+    return _WRITTEN.sub(fix, text)
+
+
 def clean(text: str) -> str:
     text = _MD_LINK.sub(r"\1", text)
     text = _BRACKETS.sub("", text)
@@ -69,6 +87,7 @@ def clean(text: str) -> str:
 class StreamCleaner:
     def __init__(self) -> None:
         self.buf = ""
+        self.evidence = ""  # search results and the question, to check names against
 
     def feed(self, piece: str) -> str:
         self.buf += piece
@@ -80,7 +99,7 @@ class StreamCleaner:
         if (m := _TOOL.search(self.buf)) and "\n" not in self.buf[m.start() :]:  # wait for the end of the line
             cut = min(cut, m.start())
         out, self.buf = self.buf[:cut], self.buf[cut:]
-        return clean(out)
+        return fix_abbreviations(clean(out), self.evidence)
 
     def _safe_cut(self) -> int:
         """End of the last whole word that isn't inside a [...] span or a ](link)."""
@@ -103,4 +122,4 @@ class StreamCleaner:
 
     def flush(self) -> str:
         out, self.buf = self.buf, ""
-        return clean(out)
+        return fix_abbreviations(clean(out), self.evidence)

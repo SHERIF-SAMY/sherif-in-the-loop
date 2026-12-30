@@ -170,6 +170,7 @@ async def agent_events(graph, req: ChatRequest, thread_id: str, sources: list[st
     from sherif_agent.prompts import reply_lang
 
     cleaner = StreamCleaner()
+    cleaner.evidence = req.message
     said: list[str] = []  # what the visitor saw
     evidence: list[str] = [req.message]  # what the answer may draw numbers from
     passages: list[dict] = []  # search results, to work out which one the answer used
@@ -210,6 +211,7 @@ async def agent_events(graph, req: ChatRequest, thread_id: str, sources: list[st
                 if not isinstance(m, ToolMessage):
                     continue
                 evidence.append(str(m.content))
+                cleaner.evidence = "\n".join(evidence)
                 if m.name == "search_knowledge" and str(m.content).startswith("["):
                     passages += json.loads(m.content)
                 art = m.artifact or {}

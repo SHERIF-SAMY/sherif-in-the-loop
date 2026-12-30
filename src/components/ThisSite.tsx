@@ -1,17 +1,20 @@
+import { caseView } from "@/content/cases";
 import { evals, links, type Locale } from "@/content/site";
 import { testDots } from "@/content/tests";
 import type { Dict } from "@/content/ui";
-import { Chain, Facts, Numbers } from "./parts";
+import { Chats } from "./Chats";
+import { Evaluation } from "./Evaluation";
+import { Chain, Facts } from "./parts";
 import { Tests } from "./Tests";
 
 export function ThisSite({ d, lang }: { d: Dict; lang: Locale }) {
   const s = d.site;
-  const f = s.facts;
+  const c = caseView("site", lang);
   const { golden, red } = testDots(lang);
   return (
     <section id="site" data-sec="site" className="cobalt">
       <div className="in project">
-        <h2 className="title">{s.title}</h2>
+        <h1 className="title">{s.title}</h1>
         <p className="lead">{s.lead}</p>
         <Facts items={[
           { label: d.fields.what, value: s.what },
@@ -30,12 +33,8 @@ export function ThisSite({ d, lang }: { d: Dict; lang: Locale }) {
           must={s.must}
           wrong={s.wrong}
         />
-        <Numbers items={[
-          { value: String(evals.unitTests), label: f.unit },
-          { value: f.blockedValue(evals.blockedByGuard), label: f.blocked },
-          { value: "0", label: f.ungrounded },
-          { value: f.p95Value(evals.p95Seconds), label: f.p95 },
-        ]} />
+        <Chats c={c} t={d.projects} />
+        <Evaluation c={c} t={d.projects} />
       </div>
     </section>
   );

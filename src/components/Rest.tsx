@@ -1,27 +1,8 @@
 import Image from "next/image";
-import { awards, links, path, projects, type Locale } from "@/content/site";
+import { awards, links, path, type Locale } from "@/content/site";
 import type { Dict } from "@/content/ui";
 
 type Props = { d: Dict; lang: Locale };
-
-export function More({ d, lang }: Props) {
-  return (
-    <section id="more" data-sec="more" className="mist">
-      <div className="in block">
-        <h2 className="subtitle">{d.more.title}</h2>
-        <ul className="more">
-          {projects.map((p) => (
-            <li key={p.slug}>
-              <h3><a href={p.repo}>{p.title[lang]}</a></h3>
-              <p>{p.text[lang]}</p>
-              <p className="muted" dir="ltr">{p.stack.join(", ")}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
 
 export function Wins({ d, lang }: Props) {
   const comma = lang === "ar" ? "، " : ", ";

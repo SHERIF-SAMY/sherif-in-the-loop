@@ -13,19 +13,6 @@ export function Facts({ items }: { items: { label: string; value: string }[] }) 
   );
 }
 
-export function Numbers({ items }: { items: { value: string; label: string }[] }) {
-  return (
-    <ul className="numbers">
-      {items.map((x) => (
-        <li key={x.label}>
-          <p className="big" dir="auto">{x.value}</p>
-          <p>{x.label}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export type ChainStep = { title: string; text: string; mine?: boolean };
 
 /** Steps drawn as the joined teeth of the letter sheen. A dot marks Sherif's own work. */

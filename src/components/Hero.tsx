@@ -11,7 +11,7 @@ export function Hero({ d }: { d: Dict }) {
           <h1>{d.hero.name}</h1>
           <p>{d.hero.line}</p>
           <div className="actions">
-            <a href="#scoutriq" className="btn btn-white">{d.hero.projects}</a>
+            <a href="#projects" className="btn btn-white">{d.hero.projects}</a>
             <a href={`mailto:${links.email}`} className="link">{d.hero.email}</a>
           </div>
         </div>

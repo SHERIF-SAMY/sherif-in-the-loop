@@ -16,17 +16,11 @@ export const links = {
   cv: "/Sherif_Samy_AI_Engineer_CV.pdf",
   renthub: "https://github.com/SHERIF-SAMY/Graduation_Project_FCI",
   site: "https://github.com/SHERIF-SAMY/sherif-in-the-loop",
+  saari: "https://github.com/SHERIF-SAMY/Saari-tax-RAG",
+  saariMap: "https://sherif-samy.github.io/Saari-tax-RAG/",
 };
 
-// Scoutriq: only Sherif's own work, from his technical reports and git history (Aug-Dec 2026).
-export const scoutriqFacts: { value: string; label: L }[] = [
-  { value: "23 ms", label: { en: "Server blocked per request, was 601 ms", ar: "وقت وقوف السيرفر في كل request، كان 601 ms" } },
-  { value: "22/22", label: { en: "Feedback with the right gendered wording, was 10/22", ar: "feedback بصيغة المذكر أو المؤنث الصح، كان 10/22" } },
-  { value: "0/6", label: { en: "Camera problems blamed on the player, was 3/6", ar: "مشاكل كاميرا اتحسبت على اللاعب، كانت 3/6" } },
-  { value: "2/24", label: { en: "Answers that change between runs, was 5/22", ar: "إجابات بتتغير لما نعيد نفس الفيديو، كانت 5/22" } },
-];
-
-// RentHub load test: 10 concurrent users, simulated LLM latency, live database.
+// Rental Hub load test: 10 concurrent users, simulated LLM latency, live database.
 export const race = { slow: 18.3, fast: 2.8, users: 10 };
 
 export type Project = {
@@ -43,7 +37,7 @@ export type Project = {
   built: L;
 };
 
-// The four smaller projects. Scoutriq, RentHub and this site have their own sections.
+// The four smaller projects. Scoutriq, Saari, Rental Hub and this site are in cases.ts.
 export const projects: Project[] = [
   {
     slug: "nl-to-sql",
@@ -192,7 +186,7 @@ export const path: Step[] = [
     when: { en: "Jul 2026", ar: "يوليو 2026" },
     what: { en: "B.Sc. Computer and Information Science", ar: "بكالوريوس حاسبات ومعلومات" },
     where: { en: "Kafr El Sheikh University", ar: "جامعة كفر الشيخ" },
-    detail: { en: "Graduated with RentHub AI as the graduation project.", ar: "اتخرج ومشروع التخرج كان RentHub AI." },
+    detail: { en: "Graduated with Rental Hub as the graduation project.", ar: "اتخرج ومشروع التخرج كان Rental Hub." },
   },
   {
     when: { en: "Jul 2024 to Nov 2026", ar: "يوليو 2024 لـ نوفمبر 2026" },
@@ -225,7 +219,7 @@ export const path: Step[] = [
 export const evals = {
   golden: { score: "40/40", first: 36 },
   redteam: { score: "30/30", first: 26 },
-  unitTests: 126,
+  unitTests: 127,
   blockedByGuard: 15,
   p95Seconds: 2.9,
 };
