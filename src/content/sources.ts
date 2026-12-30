@@ -14,6 +14,8 @@ export function sourceCards(lang: Locale): Record<string, Card> {
     scoutriq: { label: s.scoutriq, url: "#scoutriq" },
     "scoutriq-results": { label: s.scoutriq, url: "#scoutriq" },
     "project-renthub": { label: onGitHub("RentHub AI"), url: links.renthub },
+    "project-saari": { label: onGitHub(getDict(lang).saari.title), url: links.saari },
+    "saari-results": { label: onGitHub(getDict(lang).saari.title), url: links.saari },
     "this-site": { label: s.site, url: links.site },
     skills: { label: s.cv, url: links.cv },
     training: { label: s.cv, url: links.cv },

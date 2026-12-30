@@ -8,6 +8,9 @@
   --mist: #e8edff;
   --lime: #b8f25a;
   --coral: #ff8a66; /* RentHub */
+  --sky: #9ccbff; /* Saari */
+  --navy: #071f4d; /* Saari's own brand, with the yellow */
+  --yellow: #f8bb11;
   --muted: #4c5680;
   --on-cobalt: #dde4ff; /* quiet text on cobalt */
   --on-ink: #c3cbef; /* quiet text on ink */
@@ -20,6 +23,7 @@
   /* Free lane at the side of the page where the assistant stands (wide screens). */
   --gutter: clamp(20px, 4.4vw, 64px);
   --lane: var(--gutter);
+  --page: 1880px; /* the content fills the screen up to here, then stays centred */
   color-scheme: light;
 }
 
@@ -31,6 +35,9 @@
 
 @media (min-width: 1180px) {
   :root { --lane: 300px; }
+}
+@media (min-width: 1500px) {
+  :root { --gutter: clamp(64px, 6vw, 112px); --lane: 340px; }
 }
 
 /* ---------- base ---------- */
@@ -71,7 +78,7 @@ button:disabled { cursor: default; opacity: 0.55; }
 
 .page { position: relative; }
 .in {
-  max-width: 1440px;
+  max-width: var(--page);
   margin: 0 auto;
   padding-inline: var(--gutter) var(--lane);
 }
@@ -79,6 +86,7 @@ button:disabled { cursor: default; opacity: 0.55; }
 .cobalt { background: var(--cobalt); color: #fff; }
 .lime { background: var(--lime); }
 .coral { background: var(--coral); }
+.sky { background: var(--sky); }
 .mist { background: var(--mist); }
 .ink { background: var(--ink); color: #fff; }
 .white { background: #fff; }
@@ -86,7 +94,7 @@ button:disabled { cursor: default; opacity: 0.55; }
 
 /* ---------- type ---------- */
 .title {
-  font-size: clamp(54px, 8.6vw, 120px);
+  font-size: clamp(54px, 8.6vw, 148px);
   font-weight: 900;
   line-height: var(--display);
   letter-spacing: var(--track);
@@ -136,9 +144,9 @@ button:disabled { cursor: default; opacity: 0.55; }
 .link:hover, .bar-nav a:hover, .contact-links a:hover { text-decoration-thickness: 4px; }
 
 /* ---------- header ---------- */
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; padding-top: 28px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-top: 28px; }
 .bar-mark svg { display: block; }
-.bar-nav { display: flex; gap: 4px 26px; font-size: 16px; font-weight: 600; }
+.bar-nav { display: flex; gap: 4px 20px; font-size: 16px; font-weight: 600; }
 .bar-nav a { padding: 10px 0; }
 .bar-nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
 .bar-tools { display: flex; gap: 10px; margin-inline-start: auto; }
@@ -151,25 +159,25 @@ button:disabled { cursor: default; opacity: 0.55; }
   display: flex;
   align-items: stretch;
   gap: 32px;
-  min-height: calc(min(100vh, 860px) - 76px);
+  min-height: calc(min(100vh, 1060px) - 76px);
 }
 .hero-text {
   flex: 1 1 440px;
   min-width: 0;
-  max-width: 560px;
+  max-width: max(560px, 40vw);
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 48px 0;
 }
 .hero h1 {
-  font-size: clamp(68px, 10.8vw, 156px);
+  font-size: clamp(68px, 10.8vw, 200px);
   font-weight: 900;
   line-height: 0.92;
   letter-spacing: var(--track);
 }
 /* Room for the tail of the ra and the two dots under the ya. */
-[dir="rtl"] .hero h1 { font-size: clamp(64px, 9.4vw, 136px); line-height: 1.32; }
+[dir="rtl"] .hero h1 { font-size: clamp(64px, min(9.4vw, 16vh), 172px); line-height: 1.32; padding-bottom: 0.14em; }
 .hero-text > p { margin: 44px 0 34px; max-width: 23em; font-size: 22px; font-weight: 500; line-height: 1.5; }
 [dir="rtl"] .hero-text > p { line-height: 1.75; }
 .hero-photo { flex: 1 1 360px; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
@@ -177,7 +185,7 @@ button:disabled { cursor: default; opacity: 0.55; }
 .photo {
   position: relative;
   /* As tall as the screen allows, but never wider than its column. */
-  width: min(100%, clamp(430px, min(100vh, 860px) - 180px, 640px) * 428 / 610);
+  width: min(100%, clamp(430px, min(100vh, 1060px) - 150px, 860px) * 428 / 610);
   aspect-ratio: 428 / 610;
   overflow: hidden;
   border-radius: 0 0 44px 44px;
@@ -258,6 +266,30 @@ button:disabled { cursor: default; opacity: 0.55; }
 }
 .phone img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 30px; }
 .shot > p { flex: 1 1 250px; min-width: 0; font-size: 21px; font-weight: 600; line-height: 1.5; }
+
+/* Saari */
+[dir="rtl"] #saari .title { line-height: 1.6; } /* room for the two dots under the ya */
+.saari { display: flex; flex-wrap: wrap; align-items: center; gap: 44px 48px; margin-top: 44px; }
+.saari figure { flex: 1 1 380px; min-width: 0; }
+.saari img { width: 100%; height: auto; border-radius: 24px; }
+.saari figcaption { margin: 12px 0 20px; font-size: 16px; }
+.dates { flex: 1.1 1 400px; min-width: 0; padding: 30px 28px 24px; border-radius: 40px; background: var(--navy); color: #fff; }
+.dates h3 { font-size: clamp(30px, 2.9vw, 42px); font-weight: 900; line-height: var(--heading); letter-spacing: var(--track); }
+.dates h3 + p { margin-top: 12px; line-height: 1.6; }
+.dates-q { margin-top: 20px; font-size: 20px; font-weight: 700; line-height: 1.5; }
+.dates-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.dates-pick button { flex: 1 1 150px; min-height: 48px; padding: 10px 14px; border-radius: 14px; background: #1c3a73; font-weight: 700; }
+.dates-pick button:hover { background: #274a8c; }
+.dates-pick [aria-pressed="true"], .dates-pick [aria-pressed="true"]:hover { background: var(--yellow); color: var(--navy); }
+.dates-a { min-height: 268px; margin-top: 10px; padding: 20px 22px; border-radius: 22px; background: #fff; color: var(--ink); }
+.dates-state { margin-bottom: 6px; font-size: 24px; font-weight: 900; line-height: 1.4; color: #a8480f; }
+.dates-a[data-open] .dates-state { color: #14693a; }
+.dates-a ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.dates-a li { padding: 5px 12px; border-radius: 10px; background: var(--mist); font-size: 15px; font-weight: 600; }
+.dates-note { margin-top: 14px; font-size: 15px; color: var(--on-cobalt); }
+.sky .chain .dot { background: var(--yellow); }
+.sky .chain .tooth { border-color: var(--navy); }
+.saari-note { margin-top: 36px; max-width: 46em; font-size: 16px; }
 
 /* RentHub */
 .booking { display: flex; flex-wrap: wrap; align-items: center; gap: 48px 56px; margin-top: 44px; }
@@ -357,7 +389,7 @@ button:disabled { cursor: default; opacity: 0.55; }
 
 /* ---------- the assistant ---------- */
 .dock-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-.lane { max-width: 1440px; height: 100%; margin: 0 auto; }
+.lane { max-width: var(--page); height: 100%; margin: 0 auto; }
 .dock {
   --bubble: #fff;
   --base: var(--cobalt);
@@ -552,6 +584,8 @@ button:disabled { cursor: default; opacity: 0.55; }
   .phone img { border-radius: 24px; }
   .chain { --w: 26px; }
   .chain li { flex: 0 1 calc(50% + 13px); }
+  .dates { padding: 26px 18px 20px; border-radius: 32px; }
+  .dates-a { padding: 18px 16px; }
   .dots { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .dots [data-ring] span { border-width: 7px; }
   .case { padding: 22px 20px; border-radius: 28px; }

@@ -7,6 +7,7 @@ import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { RentHub } from "@/components/RentHub";
 import { Contact, More, Path, Wins } from "@/components/Rest";
+import { Saari } from "@/components/Saari";
 import { Scoutriq } from "@/components/Scoutriq";
 import { ThisSite } from "@/components/ThisSite";
 
@@ -21,6 +22,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <main id="main">
         <Hero d={d} />
         <Scoutriq d={d} lang={lang} />
+        <Saari d={d} lang={lang} />
         <RentHub d={d} />
         <ThisSite d={d} lang={lang} />
         <More d={d} lang={lang} />

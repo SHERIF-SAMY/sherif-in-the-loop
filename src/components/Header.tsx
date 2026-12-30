@@ -11,6 +11,7 @@ export function Header({ d, lang }: { d: Dict; lang: Locale }) {
         <a href="#top" aria-label={d.nav.home} className="bar-mark"><Mark /></a>
         <nav aria-label={d.nav.label} className="bar-nav">
           <a href="#scoutriq">Scoutriq</a>
+          <a href="#saari">{d.saari.title}</a>
           <a href="#renthub">RentHub AI</a>
           <a href="#site">{d.nav.site}</a>
           <a href="#wins">{d.nav.wins}</a>

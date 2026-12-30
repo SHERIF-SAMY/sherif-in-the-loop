@@ -90,7 +90,7 @@ def build_tools(deps: Deps):
     @tool(response_format="content_and_artifact")
     async def get_links(topics: list[Topic], config: RunnableConfig) -> tuple[str, dict]:  # type: ignore[valid-type]
         """Get official links to show the visitor as cards. Topics: email, linkedin, github, huggingface,
-        cv, site, this-site (the code of this site and its assistant), or a project (renthub, fine-tuning, nl-to-sql, procurement-agents, booking-agent)."""
+        cv, site, this-site (the code of this site and its assistant), or a project (saari, saari-map (its map of the laws), renthub, fine-tuning, nl-to-sql, procurement-agents, booking-agent)."""
         t0 = time.perf_counter()
         found = link_registry.get_links(list(topics), _lang(config))
         content = json.dumps([{"topic": x["topic"], "label": x["label"]} for x in found], ensure_ascii=False)

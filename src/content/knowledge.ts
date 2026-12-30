@@ -4,7 +4,7 @@
 
 import type { L } from "./site.ts";
 
-export type KnowledgeDoc = { id: string; title: L; lines: Record<"en" | "ar", string[]>; url: "scoutriq" | "renthub" | "site" | "path" | "cv" };
+export type KnowledgeDoc = { id: string; title: L; lines: Record<"en" | "ar", string[]>; url: "scoutriq" | "saari" | "renthub" | "site" | "path" | "cv" };
 
 export const knowledge: KnowledgeDoc[] = [
   {
@@ -64,6 +64,64 @@ export const knowledge: KnowledgeDoc[] = [
     },
   },
   {
+    id: "project-saari",
+    title: { en: "Saari (ساري): Egyptian tax law assistant, RAG", ar: "ساري (Saari): مساعد قوانين الضرائب المصرية، RAG" },
+    url: "saari",
+    lines: {
+      en: [
+        "Saari is Sherif's newest project: a RAG assistant that answers questions about Egyptian tax law in Arabic or English, cites the exact article, and says whether a deadline is still open on the day of the question. The name is the Arabic word for a law that is in force.",
+        "He builds it alone, as an independent project. It is not affiliated with the Egyptian Tax Authority. Status: in progress, it runs on his machine and is not hosted yet. He started it in December 2026.",
+        "- Data: scanned laws are read with two local OCR models, and pages where they differ are checked. The text is split so that one article is one chunk, with its dates and official corrections.",
+        "- Search: bge-m3 embeddings in pgvector, then a reranker keeps the best five articles. Hybrid search was measured and left out, because the gain was not clear.",
+        "- Links: code adds the articles that amend, extend or correct a result, because vector search can't know that another decision extended a deadline.",
+        "- How it avoids made-up answers: the model points to a sentence and code copies the text from the law; code does the arithmetic; a number or source that can't be proved sends the answer back once, and after that Saari declines and offers customer service.",
+        "- Product: FastAPI with login, roles and limits, and a Next.js site with chat, a tax profile, a customer service screen and an admin page for the team.",
+        "Covered so far: the 2025 and 2026 tax facilitation packages and the tax services guide. The older base laws are not added yet.",
+        "Stack: Python, LangGraph, LangChain, Gemini, bge-m3, PostgreSQL with pgvector, FastAPI, Next.js, Docker, Langfuse.",
+        "Code: public (open source) on GitHub, in the Saari-tax-RAG repo, with an interactive map of the laws.",
+      ],
+      ar: [
+        "ساري (Saari) هو أحدث مشروع لشريف: RAG assistant بيجاوب عن قوانين الضرائب المصرية بالعربي أو الإنجليزي، وبيستشهد بالمادة نفسها، وبيقول الميعاد لسه مفتوح ولا لأ في يوم السؤال. الاسم معناه إن القانون ساري.",
+        "شريف شغال عليه لوحده كمشروع مستقل، ومالوش علاقة بمصلحة الضرائب المصرية. الحالة: لسه بيتبني، شغال على جهازه ومش مرفوع على سيرفر. بدأه في ديسمبر 2026.",
+        "- الداتا: القوانين المتصورة بتتقري بموديلين OCR محليين، والصفحات اللي يختلفوا فيها بتتراجع. والنص متقسم بحيث كل مادة chunk لوحدها، ومعاها تواريخها والتصحيحات الرسمية.",
+        "- البحث: bge-m3 embeddings في pgvector، وبعدها reranker بيختار أحسن خمس مواد. الـ hybrid search اتقاس واتساب، لأن الفرق ماكانش واضح.",
+        "- الروابط: الكود بيضيف المواد اللي عدّلت النتيجة أو مدّتها أو صحّحتها، لأن البحث بالمعنى مش هيعرف إن فيه قرار تاني مد الميعاد.",
+        "- بيمنع الإجابات الغلط إزاي: الموديل بيشاور على الجملة والكود بينقل النص من القانون، والكود هو اللي بيحسب الأرقام، وأي رقم أو مصدر من غير دليل بيرجّع الإجابة تتكتب مرة، وبعدها ساري بيعتذر ويعرض خدمة العملاء.",
+        "- المنتج: FastAPI فيه login وصلاحيات وحدود، وموقع Next.js فيه شات وملف ضريبي وشاشة خدمة عملاء وصفحة admin للفريق.",
+        "بيغطي لحد دلوقتي: حزم التيسيرات الضريبية 2025 و2026 ودليل الخدمات الضريبية. القوانين الأساسية القديمة لسه ما اتضافتش.",
+        "Stack: Python, LangGraph, LangChain, Gemini, bge-m3, PostgreSQL with pgvector, FastAPI, Next.js, Docker, Langfuse.",
+        "الكود: متاح للكل (open source) على GitHub، في repo اسمه Saari-tax-RAG، ومعاه خريطة تفاعلية للقوانين.",
+      ],
+    },
+  },
+  {
+    id: "saari-results",
+    title: { en: "Saari: measured results", ar: "ساري (Saari): النتايج بالأرقام" },
+    url: "saari",
+    lines: {
+      en: [
+        "Saari is measured on 61 questions with confirmed answers (49 Arabic, 12 English). Results of the live version:",
+        "- Answers marked fully right by a stronger model: 53 of 61 in one run and 52 in another. Most of the others were incomplete; 1 was wrong in the first run and 0 in the second.",
+        "- Questions it must decline: declined 8 of 8 in both runs.",
+        "- Needed articles that reach the model (context recall): 94.3%.",
+        "- Claims backed by the cited articles (faithfulness): 98.2%.",
+        "- Following links between laws raised the questions with every needed source from 30 to 42 of 53.",
+        "- Model cost: about $9 for 1,000 questions. Tests: 137 on the Python code.",
+        "Limits: the same questions were also used while building it, so real users may see lower numbers, and no tax expert has reviewed the answers yet.",
+      ],
+      ar: [
+        "ساري متقاس على 61 سؤال إجاباتهم متأكد منها (49 عربي و12 إنجليزي). نتايج النسخة الحالية:",
+        "- إجابات موديل أقوى حكم إنها صح بالكامل: 53 من 61 في run و52 في run تاني. أغلب الباقي ناقص حاجة، وفيه 1 غلط في الأول و0 في التاني.",
+        "- الأسئلة اللي لازم يعتذر عنها: اعتذر عن 8 من 8 في المرتين.",
+        "- المواد المطلوبة اللي بتوصل للموديل (context recall): 94.3%.",
+        "- الكلام اللي ليه سند في المواد المستشهد بيها (faithfulness): 98.2%.",
+        "- تتبع الروابط بين القوانين رفع الأسئلة اللي كل مصادرها موجودة من 30 لـ 42 من 53.",
+        "- تكلفة الموديل: حوالي $9 لكل 1,000 سؤال. والـ tests: 137 على كود الـ Python.",
+        "الحدود: نفس الأسئلة اتستخدمت كمان وهو بيتبني، فالأرقام ممكن تبقى أقل مع ناس حقيقيين، ولسه مفيش خبير ضرائب راجع الإجابات.",
+      ],
+    },
+  },
+  {
     id: "project-renthub",
     title: { en: "RentHub AI (graduation project)", ar: "RentHub AI (مشروع التخرج)" },
     url: "renthub",
@@ -72,7 +130,8 @@ export const knowledge: KnowledgeDoc[] = [
         "RentHub AI is the AI assistant of a rental marketplace, in Arabic and English. Users say what they want instead of using filters and forms: it searches products, books rentals end to end, cancels orders and recommends products.",
         "Sherif built the Python AI service. The .NET backend and the database were built by the backend team.",
         "- How it understands: intent detection and entity extraction run in parallel, then feed a booking state machine.",
-        "- How it books safely: it asks for what is missing (dates, delivery or pickup, address), checks availability and that the wallet covers rent plus insurance, asks the user to confirm, and only then creates the order through the .NET API, with JWT auth.",
+        "- How it books safely: it asks for what is missing (dates, delivery or pickup, address), checks availability and that the wallet covers rent plus insurance, asks the user to confirm, and only then creates the order through the .NET API.",
+        "- How it connects to the backend: through the .NET REST API with JWT auth.",
         "- How it searches: SQL is built in code with parameters over one prepared view, never written by the LLM.",
         "- Speed: Sherif made the whole pipeline async. In a load test with 10 concurrent users, simulated LLM latency and a live database, serving all of them went from 18.3s to 2.8s (6.6x faster).",
         "- Accuracy: intent detection reached 98% on 110 labelled queries and 50 out of 50 on a held-out set. The booking flow passes 10 out of 10 simulated conversations, including API failures and user cancellations.",
@@ -83,7 +142,8 @@ export const knowledge: KnowledgeDoc[] = [
         "RentHub AI هو الـ AI assistant بتاع منصة تأجير، بالعربي والإنجليزي. المستخدم بيقول عايز إيه بدل الفلاتر والفورمات: بيدوّر على المنتجات، وبيحجز الإيجار من الأول للآخر، وبيلغي الطلبات، وبيرشّح منتجات.",
         "شريف عمل الـ AI service بـ Python. الـ .NET backend والداتابيز عملهم فريق الـ backend.",
         "- بيفهم إزاي: الـ intent detection والـ entity extraction بيشتغلوا بالتوازي، وبعدها booking state machine.",
-        "- بيحجز بأمان إزاي: بيسأل عن اللي ناقص (التواريخ، توصيل ولا استلام، العنوان)، وبيتأكد إن المنتج متاح وإن المحفظة تكفي الإيجار والتأمين، وبيطلب تأكيد من المستخدم، وبعدها بس بيعمل الطلب من الـ .NET API بـ JWT auth.",
+        "- بيحجز بأمان إزاي: بيسأل عن اللي ناقص (التواريخ، توصيل ولا استلام، العنوان)، وبيتأكد إن المنتج متاح وإن المحفظة تكفي الإيجار والتأمين، وبيطلب تأكيد من المستخدم، وبعدها بس بيعمل الطلب من الـ .NET API.",
+        "- متوصل بالـ backend إزاي: من خلال الـ .NET REST API بـ JWT auth.",
         "- بيدوّر إزاي: الـ SQL بيتبني في الكود بـ parameters على view واحدة جاهزة، والـ LLM عمره ما بيكتبه.",
         "- السرعة: شريف خلّى الـ pipeline كله async. في load test بـ 10 مستخدمين في نفس الوقت، بـ LLM latency محاكاة وداتابيز حقيقية، الوقت نزل من 18.3 ثانية لـ 2.8 ثانية (أسرع 6.6 مرة).",
         "- الدقة: الـ intent detection وصل 98% على 110 سؤال متصنّف، و50 من 50 على أسئلة جديدة. والحجز عدّى 10 من 10 محادثات محاكاة، منها أعطال API وإلغاء من المستخدم.",
@@ -135,23 +195,23 @@ export const knowledge: KnowledgeDoc[] = [
       en: [
         "- Programming languages: Python (asyncio, Pydantic), SQL, Pandas, NumPy.",
         "- LLMs and agents: LangGraph, LangChain, CrewAI, Gemini, Groq, Ollama, function calling, structured outputs, prompt engineering.",
-        "- RAG and retrieval: hybrid search (pgvector and Postgres full-text with RRF), embeddings, chunking and incremental indexing, FAISS, Arabic text normalization.",
+        "- RAG and retrieval: hybrid search (pgvector and Postgres full-text with RRF), rerankers, embeddings, chunking and incremental indexing, FAISS, Arabic text normalization.",
         "- Evaluation and observability: golden sets, red-team suites, LLM-as-judge, regression sets, Langfuse, AgentOps.",
         "- Backend: FastAPI, REST APIs, async I/O, SSE streaming, job queues, rate limiting, pytest, load testing.",
         "- Databases: PostgreSQL (Neon, pgvector), SQL Server, Supabase.",
         "- Deployment and tools: Docker, RunPod GPUs, Vercel, Google Cloud VM, GitHub Actions, Linux, Git, MLflow, Weights & Biases, n8n.",
-        "- Currently exploring: rerankers, LoRA fine-tuning, vLLM.",
+        "- Currently exploring: LoRA fine-tuning, vLLM.",
         "- Languages he speaks: Arabic (native), English (intermediate).",
       ],
       ar: [
         "- لغات البرمجة: Python (asyncio, Pydantic)، SQL، Pandas، NumPy.",
         "- الـ LLMs والـ agents: LangGraph، LangChain، CrewAI، Gemini، Groq، Ollama، function calling، structured outputs، prompt engineering.",
-        "- الـ RAG والبحث: hybrid search (pgvector وPostgres full-text مع RRF)، embeddings، chunking وincremental indexing، FAISS، وتوحيد كتابة الحروف العربي.",
+        "- الـ RAG والبحث: hybrid search (pgvector وPostgres full-text مع RRF)، rerankers، embeddings، chunking وincremental indexing، FAISS، وتوحيد كتابة الحروف العربي.",
         "- التقييم والمتابعة: golden sets، red-team suites، LLM-as-judge، regression sets، Langfuse، AgentOps.",
         "- الـ backend: FastAPI، REST APIs، async I/O، SSE streaming، job queues، rate limiting، pytest، load testing.",
         "- قواعد البيانات: PostgreSQL (Neon, pgvector)، SQL Server، Supabase.",
         "- الـ deployment والأدوات: Docker، RunPod GPUs، Vercel، Google Cloud VM، GitHub Actions، Linux، Git، MLflow، Weights & Biases، n8n.",
-        "- بيستكشف دلوقتي: rerankers، LoRA fine-tuning، vLLM.",
+        "- بيستكشف دلوقتي: LoRA fine-tuning، vLLM.",
         "- اللغات اللي بيتكلمها: العربي (اللغة الأم)، والإنجليزي (متوسط).",
       ],
     },
